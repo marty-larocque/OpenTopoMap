@@ -8,55 +8,84 @@
      doesn't cover at all (no leisure=nature_reserve tag, e.g. Golden Gate
      National Recreation Area itself); [operator] always renders, upstream
      has no equivalent. Name fill color matches areas.xml's land_class
-     coloring (federal/regional/local). See ../../../CUSTOMIZATIONS.md -->
+     coloring (federal/regional/local).
+
+     Name+operator are one TextSymbolizer (nested <Format>, not two
+     separate Rules each with their own placement) — found via a user
+     screenshot that several large parks (e.g. the polygon actually named
+     "Golden Gate National Recreation Area" south of Montara, distinct
+     from the similarly-large, adjacent "Rancho Corral de Tierra") had
+     *no* label at all, name or operator. Root cause, confirmed by
+     temporarily setting allow-overlap="false" and re-rendering: with two
+     separate TextSymbolizers both using placement="interior" on the same
+     polygon, Mapnik computes the same representative point for both, and
+     the old dy gap (e.g. -7 for name, 11 for operator, an 18px gap) isn't
+     reliably enough clearance once the *name* wraps to two lines
+     (wrap-width=120 at size 13-14, and "Golden Gate National Recreation
+     Area" is 36 characters) — the name's own bounding box grows downward
+     into the operator's territory, so allow-overlap="false" (correctly)
+     drops whichever placement is evaluated second. Enabling
+     allow-overlap made both appear, confirming it was a collision between
+     our *own* two labels for the *same* polygon, not a conflict with
+     anything external. Merging into one TextSymbolizer makes that
+     structurally impossible — Mapnik places name+operator as a single
+     block, so there's nothing left for it to collide with itself. See
+     ../../../CUSTOMIZATIONS.md -->
 <Style name="public-lands-text">
 	<Rule>
 		&maxscale_zoom12;
 		&minscale_zoom13;
 		<Filter>(([boundary] = 'protected_area' or [boundary] = 'national_park') and [leisure] != 'nature_reserve') and [way_area] &gt; 2E6 and [name] != null and [land_class] = 'federal'</Filter>
-		<TextSymbolizer fontset-name="sans-book" size="13" fill="&color_land_federal;" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="120" dy="-6">[name]</TextSymbolizer>
+		<TextSymbolizer fontset-name="sans-book" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="120" dy="-6"><Format fontset-name="sans-book" size="13" fill="&color_land_federal;">[name]</Format><Format fontset-name="sans-oblique" size="10" fill="#666666">"\n" + [operator]</Format></TextSymbolizer>
 	</Rule>
 	<Rule>
 		&maxscale_zoom12;
 		&minscale_zoom13;
 		<Filter>(([boundary] = 'protected_area' or [boundary] = 'national_park') and [leisure] != 'nature_reserve') and [way_area] &gt; 2E6 and [name] != null and [land_class] = 'regional'</Filter>
-		<TextSymbolizer fontset-name="sans-book" size="13" fill="&color_land_regional;" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="120" dy="-6">[name]</TextSymbolizer>
+		<TextSymbolizer fontset-name="sans-book" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="120" dy="-6"><Format fontset-name="sans-book" size="13" fill="&color_land_regional;">[name]</Format><Format fontset-name="sans-oblique" size="10" fill="#666666">"\n" + [operator]</Format></TextSymbolizer>
 	</Rule>
 	<Rule>
 		&maxscale_zoom12;
 		&minscale_zoom13;
 		<Filter>(([boundary] = 'protected_area' or [boundary] = 'national_park') and [leisure] != 'nature_reserve') and [way_area] &gt; 2E6 and [name] != null and [land_class] = 'local'</Filter>
-		<TextSymbolizer fontset-name="sans-book" size="13" fill="&color_land_local;" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="120" dy="-6">[name]</TextSymbolizer>
+		<TextSymbolizer fontset-name="sans-book" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="120" dy="-6"><Format fontset-name="sans-book" size="13" fill="&color_land_local;">[name]</Format><Format fontset-name="sans-oblique" size="10" fill="#666666">"\n" + [operator]</Format></TextSymbolizer>
 	</Rule>
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom17;
 		<Filter>(([boundary] = 'protected_area' or [boundary] = 'national_park') and [leisure] != 'nature_reserve') and [name] != null and [land_class] = 'federal'</Filter>
-		<TextSymbolizer fontset-name="sans-book" size="14" fill="&color_land_federal;" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="120" dy="-7">[name]</TextSymbolizer>
+		<TextSymbolizer fontset-name="sans-book" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="120" dy="-7"><Format fontset-name="sans-book" size="14" fill="&color_land_federal;">[name]</Format><Format fontset-name="sans-oblique" size="11" fill="#666666">"\n" + [operator]</Format></TextSymbolizer>
 	</Rule>
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom17;
 		<Filter>(([boundary] = 'protected_area' or [boundary] = 'national_park') and [leisure] != 'nature_reserve') and [name] != null and [land_class] = 'regional'</Filter>
-		<TextSymbolizer fontset-name="sans-book" size="14" fill="&color_land_regional;" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="120" dy="-7">[name]</TextSymbolizer>
+		<TextSymbolizer fontset-name="sans-book" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="120" dy="-7"><Format fontset-name="sans-book" size="14" fill="&color_land_regional;">[name]</Format><Format fontset-name="sans-oblique" size="11" fill="#666666">"\n" + [operator]</Format></TextSymbolizer>
 	</Rule>
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom17;
 		<Filter>(([boundary] = 'protected_area' or [boundary] = 'national_park') and [leisure] != 'nature_reserve') and [name] != null and [land_class] = 'local'</Filter>
-		<TextSymbolizer fontset-name="sans-book" size="14" fill="&color_land_local;" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="120" dy="-7">[name]</TextSymbolizer>
+		<TextSymbolizer fontset-name="sans-book" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="120" dy="-7"><Format fontset-name="sans-book" size="14" fill="&color_land_local;">[name]</Format><Format fontset-name="sans-oblique" size="11" fill="#666666">"\n" + [operator]</Format></TextSymbolizer>
 	</Rule>
 
+	<!-- Fallback: operator alone, for the leisure=nature_reserve case only
+	     (name comes from upstream's text-natural-poly.xml there, a
+	     different Layer entirely — can't merge into one TextSymbolizer
+	     across Layers, so this can still collide with upstream's name in
+	     principle; not fixable from this file). The boundary-only case
+	     (leisure != 'nature_reserve') no longer needs a separate operator
+	     rule — it's included in the merged Rules above. -->
 	<Rule>
 		&maxscale_zoom12;
 		&minscale_zoom13;
-		<Filter>([leisure] = 'nature_reserve' or [boundary] = 'protected_area' or [boundary] = 'national_park') and [way_area] &gt; 2E6 and [operator] != null</Filter>
+		<Filter>[leisure] = 'nature_reserve' and [way_area] &gt; 2E6 and [operator] != null</Filter>
 		<TextSymbolizer fontset-name="sans-oblique" size="10" fill="#666666" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="140" dy="10">[operator]</TextSymbolizer>
 	</Rule>
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom17;
-		<Filter>([leisure] = 'nature_reserve' or [boundary] = 'protected_area' or [boundary] = 'national_park') and [operator] != null</Filter>
+		<Filter>[leisure] = 'nature_reserve' and [operator] != null</Filter>
 		<TextSymbolizer fontset-name="sans-oblique" size="11" fill="#666666" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="140" dy="11">[operator]</TextSymbolizer>
 	</Rule>
 </Style>

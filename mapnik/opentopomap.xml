@@ -325,8 +325,12 @@
 			     they never appear without boundary/leisure already set here,
 			     so they add no extra coverage; operator string matching does
 			     usefully split federal vs. regional/state vs. everything
-			     else). See ../CUSTOMIZATIONS.md -->
-			<Parameter name="table">(SELECT way,landuse,leisure,boundary,way_area, CASE WHEN operator ILIKE '%national park service%' OR operator ILIKE '%fish and wildlife service%' OR operator ILIKE '%bureau of land management%' OR operator ILIKE '%forest service%' THEN 'federal' WHEN operator ILIKE '%midpeninsula regional open space%' OR operator ILIKE '%department of parks and recreation%' OR operator ILIKE '%regional park district%' OR operator ILIKE '%department of fish and%' THEN 'regional' ELSE 'local' END AS land_class FROM planet_osm_polygon WHERE (landuse IS NOT NULL) OR (leisure IS NOT NULL) OR (boundary IN ('protected_area','national_park'))) AS area </Parameter>
+			     else). Sourced from the public_land_polygons view
+			     (entrypoint.sh), not planet_osm_polygon directly — that view
+			     also recovers closed boundary-only ways osm2pgsql routed into
+			     planet_osm_line instead (see entrypoint.sh's comment and
+			     ../CUSTOMIZATIONS.md). -->
+			<Parameter name="table">(SELECT way,landuse,leisure,boundary,way_area,land_class FROM public_land_polygons) AS area </Parameter>
 			<Parameter name="dbname">gis</Parameter>
 			&postgis-settings;
 		</Datasource>
@@ -344,7 +348,7 @@
 	<Layer name="public-lands-border">
 		<StyleName>public-lands-border</StyleName>
 		<Datasource>
-			<Parameter name="table">(SELECT ST_ExteriorRing(ST_ForcePolygonCCW((ST_Dump(way)).geom)) AS way, way_area, leisure, boundary, land_class FROM (SELECT way, way_area, leisure, boundary, CASE WHEN operator ILIKE '%national park service%' OR operator ILIKE '%fish and wildlife service%' OR operator ILIKE '%bureau of land management%' OR operator ILIKE '%forest service%' THEN 'federal' WHEN operator ILIKE '%midpeninsula regional open space%' OR operator ILIKE '%department of parks and recreation%' OR operator ILIKE '%regional park district%' OR operator ILIKE '%department of fish and%' THEN 'regional' ELSE 'local' END AS land_class FROM planet_osm_polygon WHERE (landuse IS NOT NULL) OR (leisure IS NOT NULL) OR (boundary IN ('protected_area','national_park'))) sub) AS area_border </Parameter>
+			<Parameter name="table">(SELECT ST_ExteriorRing(ST_ForcePolygonCCW((ST_Dump(way)).geom)) AS way, way_area, leisure, boundary, land_class FROM public_land_polygons) AS area_border </Parameter>
 			<Parameter name="dbname">gis</Parameter>
 			&postgis-settings;
 		</Datasource>
@@ -761,7 +765,7 @@
 	<Layer name="public-lands-text">
 	 <StyleName>public-lands-text</StyleName>
 	 <Datasource>
-	   <Parameter name="table">(SELECT way,name,operator,boundary,leisure,way_area, CASE WHEN operator ILIKE '%national park service%' OR operator ILIKE '%fish and wildlife service%' OR operator ILIKE '%bureau of land management%' OR operator ILIKE '%forest service%' THEN 'federal' WHEN operator ILIKE '%midpeninsula regional open space%' OR operator ILIKE '%department of parks and recreation%' OR operator ILIKE '%regional park district%' OR operator ILIKE '%department of fish and%' THEN 'regional' ELSE 'local' END AS land_class FROM planet_osm_polygon WHERE (leisure = 'nature_reserve' OR boundary IN ('protected_area','national_park')) AND name IS NOT NULL) AS public_lands </Parameter>
+	   <Parameter name="table">(SELECT way,name,operator,boundary,leisure,way_area,land_class FROM public_land_polygons WHERE (leisure = 'nature_reserve' OR boundary IN ('protected_area','national_park')) AND name IS NOT NULL) AS public_lands </Parameter>
 	   <Parameter name="dbname">gis</Parameter>
 	   &postgis-settings;
 	 </Datasource>

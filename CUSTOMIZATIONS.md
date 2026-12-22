@@ -8,6 +8,84 @@ pointing back here.
 
 Branch: `custom-style` (off `master`, which tracks upstream).
 
+## 2026-09-03 (5) — Recovered ~106 statewide "orphaned" park polygons; fixed a name/operator self-collision
+
+- **`public_land_polygons` view** (new, created in `entrypoint.sh`; consumed
+  by `opentopomap.xml`'s `"areas"`/`"public-lands-border"`/
+  `"public-lands-text"` Layers, replacing three copies of the same inline
+  CASE query): recovers public land that osm2pgsql's classic backend
+  routed into `planet_osm_line` instead of `planet_osm_polygon`. Root
+  cause, found while investigating why Burleigh H. Murray Ranch State
+  Park (a real CA state park) didn't appear on the map at all: it's a
+  single *closed* way tagged only `boundary=protected_area` (no
+  `landuse`/`leisure` riding along) — and `osm2pgsql/opentopomap.style`
+  flags `boundary` as `linear`, not `polygon` (correct for
+  `boundary=administrative`, which really is a shared line between
+  adjacent areas; wrong for a lone closed way using `boundary` to mean
+  "this is one protected area's edge"). osm2pgsql's per-way polygon-vs-
+  line decision is driven by tag flags on THAT way, independent of
+  whether the way happens to be closed — so it landed in
+  `planet_osm_line`, confirmed via `ST_IsClosed(way) = true` on the
+  stored line geometry. Queried the whole extract: 106 such ways
+  statewide, including several other recognizable state/county parks
+  (Portola Redwoods, Sam McDonald, Villa Montalvo, Santa Teresa County
+  Park). Rather than change the global `boundary` style flag (risky —
+  `boundary=administrative` really does need to stay a line, and
+  changing the flag would move *any* closed administrative-boundary way
+  into the polygon table too, which nothing currently expects) or triple
+  the recovery `UNION` inline in three separate Layer queries, this view
+  computes `ST_MakePolygon(way)` for qualifying closed lines
+  (`osm_id > 0`, `boundary IN ('protected_area','national_park')`,
+  `ST_IsClosed`, `> 3` points) unioned with the normal polygon-table rows,
+  once, reused everywhere. Verified: Burleigh H. Murray Ranch now renders
+  (regional/olive-green border) at its correct location.
+- **Fixed a name+operator label self-collision**
+  (`styles-otm/public-lands-text.xml`): a user screenshot showed several
+  large parks with *no* label at all, not even the operator. Root cause,
+  confirmed by temporarily forcing `allow-overlap="true"` and
+  re-rendering (both labels appeared): the separate name-Rule and
+  operator-Rule both use `placement="interior"` on the *same* polygon,
+  so Mapnik computes the same representative point for both; the old dy
+  gap (name at -7, operator at 11, an 18px separation) isn't reliable
+  clearance once the name wraps to multiple lines (wrap-width=120 on a
+  36-character name like "Golden Gate National Recreation Area" easily
+  wraps to 3 lines) — the name's own growing bounding box collides with
+  the operator's, and `allow-overlap="false"` (correctly) drops whichever
+  is placed second. Fixed by merging name+operator into one
+  `TextSymbolizer` using nested `<Format>` elements (one block, one
+  placement — structurally can't collide with itself). Two gotchas hit
+  along the way: (1) Mapnik requires a `fontset-name`/`face-name` on the
+  outer `TextSymbolizer` even when every actual glyph comes from a
+  per-Format override — `RuntimeError: Must have face-name or
+  fontset-name in style ... TextSymbolizer` otherwise; (2) a bare
+  newline between two `<Format>` tags is *not* a literal line break —
+  Mapnik parses each `<Format>`'s content as an expression, and raw
+  whitespace outside a quoted string is insignificant to that parser, so
+  it was silently dropped, jamming name and operator onto one line
+  (`"...AreaNational Park Service"`). Fixed the same way
+  `housenumbers-poly.xml` already does it elsewhere in this file's
+  neighborhood: `"\n" + [operator]`, a quoted string literal
+  concatenated via `+`, not raw text. Also checked: a NULL `operator`
+  (e.g. San Pedro Valley County Park has none) does *not* produce a
+  literal "null" in the output — confirmed via the same allow-overlap
+  diagnostic, name rendered alone, cleanly.
+  - Residual limitation, not fixed: this specific Montara-area screenshot
+    sits in a genuine label-density cluster — Golden Gate National
+    Recreation Area, Rancho Corral de Tierra, San Pedro Valley County
+    Park, and a Montara Mountain peak label all want space within a few
+    hundred meters of each other, and their "interior" points end up
+    close enough (~100px on screen) that no reasonable amount of
+    wrap-width/dy tuning fully separates them — tried widening wrap-width
+    to reduce vertical extent, no change. This is normal, expected
+    behavior for automatic collision-avoidance labeling in a dense area,
+    not a bug; a real fix would mean manual/point-based label placement
+    for this cluster specifically, not a style-file tweak.
+- Declined: extending the public-land Filter to also match
+  `leisure=park` (would have caught Golden Gate Park, Presidio, McLaren
+  Park, Dolores Park — all currently invisible to this specific
+  federal/regional/local-coloring system, though still rendered via
+  upstream's generic landuse green fill) — explicitly asked not to.
+
 ## 2026-09-03 (4) — Third bike_class: "signed" (legal-only designation), styled as a route
 
 - **`bicycle IN ('designated','yes')` with no cycleway tag split out of
