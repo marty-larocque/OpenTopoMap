@@ -1,19 +1,37 @@
 <!-- CUSTOMIZATION: new file. Labels protected/public land (same Filter as
-     the areas.xml protected-land rule) with its name and, smaller beneath,
-     who manages it. See ../../../CUSTOMIZATIONS.md -->
+     the areas.xml protected-land rule) with who manages it — upstream
+     already has a full name-labeling layer for leisure=nature_reserve
+     (text-natural-poly.xml, italic green #608c31 "nature reserve" section),
+     found while checking this render (it was rendering "Phleger Estate"
+     twice, ghosted, from both layers). So: only add our own [name] label
+     for the boundary=protected_area/national_park cases upstream's layer
+     doesn't cover at all (no leisure=nature_reserve tag, e.g. Golden Gate
+     National Recreation Area itself); [operator] always renders, upstream
+     has no equivalent. See ../../../CUSTOMIZATIONS.md -->
 <Style name="public-lands-text">
 	<Rule>
 		&maxscale_zoom12;
 		&minscale_zoom13;
-		<Filter>([leisure] = 'nature_reserve' or [boundary] = 'protected_area' or [boundary] = 'national_park') and [way_area] &gt; 2E6 and [name] is not null</Filter>
+		<Filter>(([boundary] = 'protected_area' or [boundary] = 'national_park') and [leisure] != 'nature_reserve') and [way_area] &gt; 2E6 and [name] != null</Filter>
 		<TextSymbolizer fontset-name="sans-book" size="13" fill="#3f6415" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="120" dy="-6">[name]</TextSymbolizer>
+	</Rule>
+	<Rule>
+		&maxscale_zoom14;
+		&minscale_zoom17;
+		<Filter>(([boundary] = 'protected_area' or [boundary] = 'national_park') and [leisure] != 'nature_reserve') and [name] != null</Filter>
+		<TextSymbolizer fontset-name="sans-book" size="14" fill="#3f6415" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="120" dy="-7">[name]</TextSymbolizer>
+	</Rule>
+
+	<Rule>
+		&maxscale_zoom12;
+		&minscale_zoom13;
+		<Filter>([leisure] = 'nature_reserve' or [boundary] = 'protected_area' or [boundary] = 'national_park') and [way_area] &gt; 2E6 and [operator] != null</Filter>
 		<TextSymbolizer fontset-name="sans-oblique" size="10" fill="#666666" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="140" dy="10">[operator]</TextSymbolizer>
 	</Rule>
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom17;
-		<Filter>([leisure] = 'nature_reserve' or [boundary] = 'protected_area' or [boundary] = 'national_park') and [name] is not null</Filter>
-		<TextSymbolizer fontset-name="sans-book" size="14" fill="#3f6415" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="120" dy="-7">[name]</TextSymbolizer>
+		<Filter>([leisure] = 'nature_reserve' or [boundary] = 'protected_area' or [boundary] = 'national_park') and [operator] != null</Filter>
 		<TextSymbolizer fontset-name="sans-oblique" size="11" fill="#666666" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="140" dy="11">[operator]</TextSymbolizer>
 	</Rule>
 </Style>
