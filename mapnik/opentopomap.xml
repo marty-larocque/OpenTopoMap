@@ -463,6 +463,20 @@
 		</Datasource>
 	</Layer>
 
+	<!-- CUSTOMIZATION: new layer. GTFS bus route shapes (511.org regional
+	     feed), imported via ogr2ogr into its own table — see
+	     styles-otm/bus-routes.xml and ../CUSTOMIZATIONS.md. Moved here
+	     (was after bike-routes, below) so bike-infrastructure/bike-routes
+	     draw on top of bus-routes instead of the other way around. -->
+	<Layer name="bus-routes">
+		<StyleName>bus-routes</StyleName>
+		<Datasource>
+			<Parameter name="table">(SELECT way, route_id, route_short_name FROM gtfs_bus_routes) AS bus_routes </Parameter>
+			<Parameter name="dbname">gis</Parameter>
+			&postgis-settings;
+		</Datasource>
+	</Layer>
+
 	<!-- CUSTOMIZATION: new layer. Way-level infrastructure tags, from the
 	     classic-backend gis db (not route_ways) — see
 	     styles-otm/bike-infrastructure.xml. See ../CUSTOMIZATIONS.md -->
@@ -497,18 +511,6 @@
 		<StyleName>bike-routes</StyleName>
 		<Datasource>
 			<Parameter name="table">(SELECT geom, routes FROM route_ways WHERE routes ~ 'bicycle') AS bike_routes </Parameter>
-			<Parameter name="dbname">gis</Parameter>
-			&postgis-settings;
-		</Datasource>
-	</Layer>
-
-	<!-- CUSTOMIZATION: new layer. GTFS bus route shapes (511.org regional
-	     feed), imported via ogr2ogr into its own table — see
-	     styles-otm/bus-routes.xml and ../CUSTOMIZATIONS.md -->
-	<Layer name="bus-routes">
-		<StyleName>bus-routes</StyleName>
-		<Datasource>
-			<Parameter name="table">(SELECT way, route_id, route_short_name FROM gtfs_bus_routes) AS bus_routes </Parameter>
 			<Parameter name="dbname">gis</Parameter>
 			&postgis-settings;
 		</Datasource>
@@ -627,6 +629,17 @@
 			&postgis-settings;
 		</Datasource>
 	</Layer>
+	<!-- CUSTOMIZATION: disabled. power=pole is mapped densely in US urban
+	     OSM data (often one node per utility pole), so at street level this
+	     layer drew a small black square at every pole along nearly every
+	     street — dense enough to look like a repeating tick pattern on the
+	     roads themselves rather than individually meaningful icons.
+	     power=tower (transmission pylons) went with it rather than
+	     splitting the layer, since it's the same category of clutter for a
+	     print topo map. powerlines.xml/the "powerlines" Layer (the actual
+	     line ways) is untouched — this was specifically about the point
+	     icons. See ../CUSTOMIZATIONS.md -->
+	<!--
 	<Layer name="powertowers">
 		<StyleName>powertowers</StyleName>
 		<Datasource>
@@ -635,6 +648,7 @@
 			&postgis-settings;
 		</Datasource>
 	</Layer>
+	-->
 
 	<Layer name="text-natural-areas-lowzoom">
 	 <StyleName>text-natural-areas-lowzoom</StyleName>

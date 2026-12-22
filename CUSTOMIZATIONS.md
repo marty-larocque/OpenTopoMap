@@ -8,6 +8,40 @@ pointing back here.
 
 Branch: `custom-style` (off `master`, which tracks upstream).
 
+## 2026-09-03 — Power-pole dots removed, building opacity lowered, bike/bus draw order, crossing icon removed, white highways
+
+- **Power poles/towers no longer rendered** (`opentopomap.xml`, "powertowers"
+  Layer commented out): identified as the small black-square dots showing
+  up at regular intervals along nearly every street in a screenshot — US
+  urban OSM data often maps `power=pole` as an individual node per utility
+  pole, dense enough along ordinary streets to look like a repeating tick
+  pattern rather than individually meaningful icons. `power=tower`
+  (transmission pylons) went with it rather than splitting the layer —
+  same category of clutter for this map. `powerlines.xml`/the "powerlines"
+  Layer (the actual overhead-line ways) is untouched.
+- **Building opacity lowered further** (`styles-otm/buildings.xml`):
+  fill-opacity 0.5 → 0.3, stroke-opacity 0.5 → 0.2 (was fully opaque
+  upstream, an earlier round set both to 0.5).
+- **Bike lines draw on top of bus lines** (`opentopomap.xml`): moved the
+  `"bus-routes"` Layer to before `"bike-infrastructure"`/`"bike-routes"`
+  in document order (previously after, meaning bus was drawing over bike
+  on any shared road).
+- **"X" icon at railway level crossings removed** (`styles-otm/railway-points.xml`):
+  emptied the `Style` (was one `Rule`, `railway=level_crossing` →
+  `railway_crossing.png`) rather than removing the `Layer`/entity, since
+  `railway-points` is still referenced elsewhere in `opentopomap.xml`'s
+  layer order.
+- **Yellow highways/trunk/primary/secondary/tertiary → white, matching
+  every other road class** (`inc/entities.xml.inc`): `&color_roads_1;`/
+  `&color_roads_2;` changed from `#f7e761` to `white` — residential/
+  unclassified/etc. roads have always used literal `"white"` directly in
+  `roads-fill.xml`/`roads-casing.xml` rather than one of these shared
+  entities, so this makes every road class consistent. Road-class
+  hierarchy for the bigger classes now comes entirely from stroke-width
+  and casing color/width, the same way it already worked for smaller
+  classes — there's no longer a fill-color cue distinguishing a motorway
+  from a residential street, only width/casing.
+
 ## 2026-09-03 — Fixed border offset direction, SFO rail-bridge bug; reverted line offset; darker greens
 
 - **Public-land border offset was backwards** (`styles-otm/public-lands-border.xml`):

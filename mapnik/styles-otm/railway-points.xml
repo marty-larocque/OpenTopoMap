@@ -1,13 +1,10 @@
 <!-- CUSTOMIZATION: station icons/markers (previously here for BART) moved to
      the new consolidated stations.xml, which draws one marker + one label
      per station cluster instead of one per raw OSM point (see
-     ../../../CUSTOMIZATIONS.md). Only the unrelated level_crossing rule
-     stays here. -->
+     ../../../CUSTOMIZATIONS.md). The level_crossing rule that used to live
+     here (an "X" PointSymbolizer icon at every railway=level_crossing
+     node) has been removed per an explicit ask — left this Style empty
+     rather than deleting the file/Layer, since "railway-points" is still
+     referenced in opentopomap.xml's layer order. -->
 <Style name="railway-points">
-	<Rule>
-		&maxscale_zoom14;
-		&minscale_zoom17;
-		<Filter>[railway] = 'level_crossing'</Filter>
-		<PointSymbolizer file="symbols-otm/railway_crossing.png"/>
-	</Rule>
 </Style>

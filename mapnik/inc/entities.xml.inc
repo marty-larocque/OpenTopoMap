@@ -43,10 +43,17 @@
 <!ENTITY maxscale_zoom18 "<MaxScaleDenominator>2500</MaxScaleDenominator>">
 <!ENTITY minscale_zoom18 "">
 
-<!-- CUSTOMIZATION: unified to one yellow (was orange #f59729 for motorway/
-     trunk/primary vs yellow #f7e761 for secondary/tertiary). See ../../../CUSTOMIZATIONS.md -->
-<!ENTITY color_roads_1 "#f7e761">
-<!ENTITY color_roads_2 "#f7e761">
+<!-- CUSTOMIZATION: was orange #f59729 for motorway/trunk/primary vs. yellow
+     #f7e761 for secondary/tertiary, then unified to one yellow, now white
+     to match every other road class (residential/unclassified/etc., which
+     have always used literal "white" directly in roads-fill.xml/
+     roads-casing.xml rather than one of these entities). Road-class
+     hierarchy for motorway/trunk/primary/secondary/tertiary now comes
+     entirely from stroke-width and casing color/width, not fill color —
+     same as it always did for smaller road classes. See
+     ../../../CUSTOMIZATIONS.md -->
+<!ENTITY color_roads_1 "white">
+<!ENTITY color_roads_2 "white">
 <!ENTITY color_roads_c "#aaaaaa">
 
 <!-- CUSTOMIZATION: bold red underlay for all passenger rail (rail/subway/
