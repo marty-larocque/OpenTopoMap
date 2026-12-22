@@ -306,8 +306,19 @@
 			<!-- CUSTOMIZATION: added boundary + widened WHERE — polygons tagged
 			     only boundary=protected_area/national_park (no landuse/leisure,
 			     e.g. Golden Gate National Recreation Area itself) were being
-			     excluded entirely. See ../CUSTOMIZATIONS.md -->
-			<Parameter name="table">(SELECT way,landuse,leisure,boundary,way_area FROM planet_osm_polygon WHERE (landuse IS NOT NULL) OR (leisure IS NOT NULL) OR (boundary IN ('protected_area','national_park'))) AS area </Parameter>
+			     excluded entirely. Also added computed land_class (checked
+			     protect_class/designation against this bbox's actual data —
+			     they never appear without boundary/leisure already set here,
+			     so they add no extra coverage; operator string matching does
+			     usefully split federal vs. regional/state vs. everything
+			     else). See ../CUSTOMIZATIONS.md -->
+			<Parameter name="table">(SELECT way,landuse,leisure,boundary,way_area,
+			  CASE
+			    WHEN operator ILIKE '%national park service%' OR operator ILIKE '%fish and wildlife service%' OR operator ILIKE '%bureau of land management%' OR operator ILIKE '%forest service%' THEN 'federal'
+			    WHEN operator ILIKE '%midpeninsula regional open space%' OR operator ILIKE '%department of parks and recreation%' OR operator ILIKE '%regional park district%' OR operator ILIKE '%department of fish and%' THEN 'regional'
+			    ELSE 'local'
+			  END AS land_class
+			FROM planet_osm_polygon WHERE (landuse IS NOT NULL) OR (leisure IS NOT NULL) OR (boundary IN ('protected_area','national_park'))) AS area </Parameter>
 			<Parameter name="dbname">gis</Parameter>
 			&postgis-settings;
 		</Datasource>
@@ -368,16 +379,6 @@
 		</Datasource>
 	</Layer>
 	
-	<Layer name="railways">
-		<StyleName>railways-embankment</StyleName>
-		<StyleName>railways</StyleName>
-		<Datasource>
-			<Parameter name="table">(SELECT way,railway,tunnel,embankment,service FROM planet_osm_line WHERE railway IS NOT NULL) AS railways </Parameter>
-			<Parameter name="dbname">gis</Parameter>
-			&postgis-settings;
-		</Datasource>
-	</Layer>
-
 	<Layer name="airports-line">
 		<StyleName>airports-casing</StyleName>
 		<StyleName>airports-fill</StyleName>
@@ -412,12 +413,30 @@
 		<StyleName>roads-fill</StyleName>
 		<StyleName>trams</StyleName>
 		<Datasource>
-			<Parameter name="table">(SELECT way,ST_Length(way) AS length,highway,construction,name,sac_scale,trail_visibility,via_ferrata_scale,service,surface,tracktype,lanes,embankment,oneway,railway,leisure,sport,attraction FROM planet_osm_line WHERE (!scale_denominator! &gt; 300000) OR ((bridge IS NULL OR bridge = 'no') AND (tunnel IS NULL OR tunnel != 'yes')) AND (highway IS NOT NULL OR railway='tram' OR leisure='track' OR attraction='summer_toboggan') ORDER BY (CASE WHEN highway IN ('motorway','trunk') THEN 5 WHEN highway='primary' THEN 1 WHEN highway='secondary' THEN 2 WHEN highway='tertiary' THEN 3 ELSE 4 END) DESC ) AS roads</Parameter> 
+			<!-- CUSTOMIZATION: added "electrified" (needed by trams.xml to
+			     exclude SF cable cars, tagged railway=tram + electrified=no,
+			     from the bold-red streetcar styling). See ../CUSTOMIZATIONS.md -->
+			<Parameter name="table">(SELECT way,ST_Length(way) AS length,highway,construction,name,sac_scale,trail_visibility,via_ferrata_scale,service,surface,tracktype,lanes,embankment,oneway,railway,leisure,sport,attraction,electrified FROM planet_osm_line WHERE (!scale_denominator! &gt; 300000) OR ((bridge IS NULL OR bridge = 'no') AND (tunnel IS NULL OR tunnel != 'yes')) AND (highway IS NOT NULL OR railway='tram' OR leisure='track' OR attraction='summer_toboggan') ORDER BY (CASE WHEN highway IN ('motorway','trunk') THEN 5 WHEN highway='primary' THEN 1 WHEN highway='secondary' THEN 2 WHEN highway='tertiary' THEN 3 ELSE 4 END) DESC ) AS roads</Parameter> 
 			<Parameter name="dbname">gis</Parameter>
 			&postgis-settings;
 		</Datasource>
 	</Layer>
 	
+	<!-- CUSTOMIZATION: moved here from just after "railways-lowzoom" (before
+	     "roads"/"roads-lowzoom") — at-grade rail was drawing *underneath*
+	     roads wherever they crossed/ran alongside each other. Now draws
+	     after roads (still before railway-points/station markers, bridges,
+	     and all text-* label layers). See ../CUSTOMIZATIONS.md -->
+	<Layer name="railways">
+		<StyleName>railways-embankment</StyleName>
+		<StyleName>railways</StyleName>
+		<Datasource>
+			<Parameter name="table">(SELECT way,railway,tunnel,embankment,service FROM planet_osm_line WHERE railway IS NOT NULL) AS railways </Parameter>
+			<Parameter name="dbname">gis</Parameter>
+			&postgis-settings;
+		</Datasource>
+	</Layer>
+
 	<Layer name="railway-points" clear-label-cache="on">
 		<StyleName>railway-points</StyleName>
 		<Datasource>
@@ -465,7 +484,7 @@
 		<StyleName>trams</StyleName>
 		<StyleName>road-names-text</StyleName>
 		<Datasource>
-			<Parameter name="table">(SELECT way,ST_Length(way) AS length,highway,construction,service,surface,tracktype,layer,name,railway,oneway,leisure,sport,attraction FROM planet_osm_line WHERE (bridge != 'no') AND (highway IS NOT NULL OR railway = 'tram' OR leisure='track' OR attraction='summer_toboggan') AND (layer IS NULL OR layer &lt;= '1')) AS roads </Parameter> 
+			<Parameter name="table">(SELECT way,ST_Length(way) AS length,highway,construction,service,surface,tracktype,layer,name,railway,oneway,leisure,sport,attraction,electrified FROM planet_osm_line WHERE (bridge != 'no') AND (highway IS NOT NULL OR railway = 'tram' OR leisure='track' OR attraction='summer_toboggan') AND (layer IS NULL OR layer &lt;= '1')) AS roads </Parameter> 
 			<Parameter name="dbname">gis</Parameter>
 			&postgis-settings;
 		</Datasource>
@@ -478,7 +497,7 @@
 		<StyleName>trams</StyleName>
 		<StyleName>road-names-text</StyleName>
 		<Datasource>
-			<Parameter name="table">(SELECT way,ST_Length(way) AS length,highway,construction,service,surface,tracktype,layer,name,railway,oneway,leisure,sport,attraction FROM planet_osm_line WHERE (bridge != 'no') AND (highway IS NOT NULL OR railway = 'tram' OR leisure='track' OR attraction='summer_toboggan') AND (layer = '2')) AS roads </Parameter> 
+			<Parameter name="table">(SELECT way,ST_Length(way) AS length,highway,construction,service,surface,tracktype,layer,name,railway,oneway,leisure,sport,attraction,electrified FROM planet_osm_line WHERE (bridge != 'no') AND (highway IS NOT NULL OR railway = 'tram' OR leisure='track' OR attraction='summer_toboggan') AND (layer = '2')) AS roads </Parameter> 
 			<Parameter name="dbname">gis</Parameter>
 			&postgis-settings;
 		</Datasource>
@@ -491,7 +510,7 @@
 		<StyleName>trams</StyleName>
 		<StyleName>road-names-text</StyleName>
 		<Datasource>
-			<Parameter name="table">(SELECT way,ST_Length(way) AS length,highway,construction,service,surface,tracktype,layer,name,railway,oneway,leisure,sport,attraction FROM planet_osm_line WHERE (bridge != 'no') AND (highway IS NOT NULL OR railway = 'tram' OR leisure='track' OR attraction='summer_toboggan') AND (layer &gt; '2')) AS roads </Parameter> 
+			<Parameter name="table">(SELECT way,ST_Length(way) AS length,highway,construction,service,surface,tracktype,layer,name,railway,oneway,leisure,sport,attraction,electrified FROM planet_osm_line WHERE (bridge != 'no') AND (highway IS NOT NULL OR railway = 'tram' OR leisure='track' OR attraction='summer_toboggan') AND (layer &gt; '2')) AS roads </Parameter> 
 			<Parameter name="dbname">gis</Parameter>
 			&postgis-settings;
 		</Datasource>
@@ -563,7 +582,10 @@
     <Layer name="symbols-stations">
 		<StyleName>symbols-stations</StyleName>
 		<Datasource>
-			<Parameter name="table">(SELECT way,name,railway,train,subway,station,direction FROM planet_osm_point WHERE (railway='station' OR railway='halt') AND ((direction IS NULL) OR direction SIMILAR TO '[0-9]+')) AS names</Parameter>
+			<!-- CUSTOMIZATION: added "network" (needed to exclude SFO AirTrain
+			     stops, tagged station=light_rail same as real Muni/VTA).
+			     See ../CUSTOMIZATIONS.md -->
+			<Parameter name="table">(SELECT way,name,railway,train,subway,station,direction,network FROM planet_osm_point WHERE (railway='station' OR railway='halt') AND ((direction IS NULL) OR direction SIMILAR TO '[0-9]+')) AS names</Parameter>
 			<Parameter name="dbname">gis</Parameter>
 			&postgis-settings;
 		</Datasource>
@@ -632,7 +654,13 @@
 	<Layer name="public-lands-text">
 	 <StyleName>public-lands-text</StyleName>
 	 <Datasource>
-	   <Parameter name="table">(SELECT way,name,operator,boundary,leisure,way_area FROM planet_osm_polygon WHERE (leisure = 'nature_reserve' OR boundary IN ('protected_area','national_park')) AND name IS NOT NULL) AS public_lands </Parameter>
+	   <Parameter name="table">(SELECT way,name,operator,boundary,leisure,way_area,
+	     CASE
+	       WHEN operator ILIKE '%national park service%' OR operator ILIKE '%fish and wildlife service%' OR operator ILIKE '%bureau of land management%' OR operator ILIKE '%forest service%' THEN 'federal'
+	       WHEN operator ILIKE '%midpeninsula regional open space%' OR operator ILIKE '%department of parks and recreation%' OR operator ILIKE '%regional park district%' OR operator ILIKE '%department of fish and%' THEN 'regional'
+	       ELSE 'local'
+	     END AS land_class
+	   FROM planet_osm_polygon WHERE (leisure = 'nature_reserve' OR boundary IN ('protected_area','national_park')) AND name IS NOT NULL) AS public_lands </Parameter>
 	   <Parameter name="dbname">gis</Parameter>
 	   &postgis-settings;
 	 </Datasource>

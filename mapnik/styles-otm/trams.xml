@@ -5,19 +5,19 @@
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom14;
-		<Filter>[railway] = 'tram'</Filter>
+		<Filter>[railway] = 'tram' and [electrified] != 'no'</Filter>
 		<LineSymbolizer stroke="&color_rail;" stroke-width="5" />
 	</Rule>
 	<Rule>
 		&maxscale_zoom15;
 		&minscale_zoom15;
-		<Filter>[railway] = 'tram'</Filter>
+		<Filter>[railway] = 'tram' and [electrified] != 'no'</Filter>
 		<LineSymbolizer stroke="&color_rail;" stroke-width="6" />
 	</Rule>
 	<Rule>
 		&maxscale_zoom16;
 		&minscale_zoom17;
-		<Filter>[railway] = 'tram'</Filter>
+		<Filter>[railway] = 'tram' and [electrified] != 'no'</Filter>
 		<LineSymbolizer stroke="&color_rail;" stroke-width="6" />
 	</Rule>
 

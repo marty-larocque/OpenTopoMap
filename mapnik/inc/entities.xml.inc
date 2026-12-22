@@ -52,3 +52,10 @@
 <!-- CUSTOMIZATION: bold red underlay for all passenger rail (rail/subway/
      light_rail/tram) so BART/Caltrain/Muni read clearly. See ../../../CUSTOMIZATIONS.md -->
 <!ENTITY color_rail "#e31a1c">
+
+<!-- CUSTOMIZATION: public/protected land, color-coded by manager type
+     (computed as land_class in the areas/public-lands-text layer SQL).
+     See ../../../CUSTOMIZATIONS.md -->
+<!ENTITY color_land_federal "#8b5a2b">
+<!ENTITY color_land_regional "#4a7c1f">
+<!ENTITY color_land_local "#5b8a6b">

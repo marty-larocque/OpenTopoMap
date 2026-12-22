@@ -104,9 +104,14 @@ node,way   culvert      text         linear
 node,way   cutting      text         linear
 node,way   denomination text         linear
 node,way	denotation	text		polygon
+# CUSTOMIZATION: added for public-lands manager categorization. See ../CUSTOMIZATIONS.md
+node,way   designation  text         linear
 node,way   direction    text         linear
 node,way   disused      text         linear
 node       ele          text         linear
+# CUSTOMIZATION: added to distinguish SF cable cars (electrified=no) from
+# historic streetcars (electrified=contact_line), both railway=tram. See ../CUSTOMIZATIONS.md
+node,way   electrified  text         linear
 node,way   embankment   text         linear
 node,way   fee			text		polygon
 node,way   fenced		text		polygon
@@ -133,6 +138,8 @@ node,way	motorboat	text		polygon
 node,way   motorcar     text         linear
 node,way   name         text         linear
 node,way   natural      text         polygon  # natural=coastline tags are discarded by a hard coded rule in osm2pgsql
+# CUSTOMIZATION: added to identify+exclude SFO AirTrain stops. See ../CUSTOMIZATIONS.md
+node,way   network      text         linear
 node,way   office       text         polygon
 node,way   oneway       text         linear
 node,way   operator     text         linear
@@ -142,6 +149,8 @@ node       poi          text
 node,way   population   text         linear
 node,way   power        text         polygon
 node,way   power_source text         linear
+# CUSTOMIZATION: added for public-lands manager categorization. See ../CUSTOMIZATIONS.md
+node,way   protect_class text        linear
 node,way   public_transport text     polygon
 node,way   railway      text         linear
 node,way   ref          text         linear
