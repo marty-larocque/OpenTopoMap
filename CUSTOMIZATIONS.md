@@ -69,17 +69,49 @@ Branch: `custom-style` (off `master`, which tracks upstream).
   (e.g. San Pedro Valley County Park has none) does *not* produce a
   literal "null" in the output — confirmed via the same allow-overlap
   diagnostic, name rendered alone, cleanly.
-  - Residual limitation, not fixed: this specific Montara-area screenshot
-    sits in a genuine label-density cluster — Golden Gate National
-    Recreation Area, Rancho Corral de Tierra, San Pedro Valley County
-    Park, and a Montara Mountain peak label all want space within a few
-    hundred meters of each other, and their "interior" points end up
-    close enough (~100px on screen) that no reasonable amount of
-    wrap-width/dy tuning fully separates them — tried widening wrap-width
-    to reduce vertical extent, no change. This is normal, expected
-    behavior for automatic collision-avoidance labeling in a dense area,
-    not a bug; a real fix would mean manual/point-based label placement
-    for this cluster specifically, not a style-file tweak.
+  - Correction to the above: initially chalked the still-missing GGNRA
+    label up to "label density" (multiple nearby parks competing for
+    space) and left it there. User pushed back — correctly — pointing out
+    the polygon is huge with plenty of empty interior, so density alone
+    didn't hold up. Checked properly: `ST_Area(ST_Intersection(...))`
+    showed 91.7% of "Golden Gate National Recreation Area"'s area here is
+    covered by "Rancho Corral de Tierra", and 99.9997% of Rancho Corral de
+    Tierra is covered by GGNRA — these aren't two nearby parks, they're
+    two OSM entities for *the same land* (GGNRA is administratively
+    checkerboarded into many overlapping/disjoint named sub-units rather
+    than one simple boundary; Rancho Corral de Tierra is one such
+    sub-unit). Not just a label bug — `areas.xml`/`public-lands-border`
+    were also drawing the same fill/border twice for the same physical
+    ground (invisible as a color difference, since both are federal/NPS,
+    but doubling effective opacity/stroke). Real fix, in the
+    `public_land_polygons` view: drop a polygon if a smaller,
+    differently-named public-land polygon covers more than half of it —
+    keeps the specific unit (Rancho Corral de Tierra), drops the generic
+    shell (GGNRA) wherever this pattern occurs, not just here. Verified
+    fast (~90s full rebuild+render, no measurable slowdown from the added
+    correlated `NOT EXISTS`/`ST_Intersection` check).
+  - After that fix, GGNRA's own duplicate label was correctly gone, but
+    Rancho Corral de Tierra *still* didn't show a name — a second,
+    different bug. Confirmed via the same allow-overlap diagnostic
+    (temporarily true on just our operator-fallback Rule): our "National
+    Park Service" operator text rendered fine, upstream's own
+    `text-natural-poly.xml` name label for "Rancho Corral de Tierra"
+    still did not, even with nothing left to collide with. Root cause is
+    inside that upstream file, not anything we added: its largest-tier
+    nature-reserve Rule (`way_area > 1E7`, active at z15-17) uses
+    `character-spacing="20"` with `wrap-width="100"` — 20px of *extra*
+    space between every letter, forced to wrap within a 100px-wide box.
+    For a short single word that's a stylistic letter-spread effect; for
+    a 24-character name like "Rancho Corral de Tierra" it forces many
+    short line-wraps into an extremely tall, narrow text block that
+    can't fit inside a long, narrow park shape, so Mapnik's
+    `placement="interior"` algorithm fails to find any point at all —
+    unrelated to collision. Not fixed (it's upstream's own styling
+    choice for nature-reserve names generally, not a bug in anything
+    this fork added — reducing `character-spacing` or widening
+    `wrap-width` for that tier would change how *every* large nature
+    reserve's name renders, not just this one, so flagged rather than
+    changed without checking first).
 - Declined: extending the public-land Filter to also match
   `leisure=park` (would have caught Golden Gate Park, Presidio, McLaren
   Park, Dolores Park — all currently invisible to this specific
