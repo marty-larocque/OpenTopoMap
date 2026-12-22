@@ -10,75 +10,80 @@
 
      Fix: force every polygon's exterior ring to a known winding order
      (ST_ForcePolygonCCW, in the Layer SQL in opentopomap.xml) and use
-     Mapnik's LineSymbolizer "offset" (positive = to the left of the ring's
-     own direction of travel). For a counter-clockwise ring, walking it
-     forward always has the polygon's interior on the left — a standard
-     result, not specific to this data — so a positive offset of half the
-     stroke-width pushes the *entire* stroke to sit inside the polygon,
-     starting right at the true boundary and going inward, instead of
-     straddling it. Two adjacent polygons then each draw a thin border
-     just inside their own edge: two distinct lines with the actual
-     boundary between them, not one doubled-up stroke. (Doesn't handle
-     holes correctly — after CCW-forcing, an interior ring/hole is CW, so
-     the same positive-offset convention would push its border outward
-     instead of into the annulus. Not worth the extra complexity for how
-     rarely a public-land polygon here has a hole.) See
-     ../../../CUSTOMIZATIONS.md -->
+     Mapnik's LineSymbolizer "offset" to push the whole stroke to one side.
+     For a counter-clockwise ring, PostGIS/GEOS's own offset convention
+     (ST_OffsetCurve, positive = left of the ring's direction of travel)
+     puts a positive offset *inside* the polygon — confirmed with
+     ST_OffsetCurve(ring, 2.5) vs. ST_OffsetCurve(ring, -2.5) before writing
+     this. Mapnik's rendered result was the opposite (verified visually —
+     see CUSTOMIZATIONS.md): a positive offset here pushed the border
+     *outside* the polygon instead. Rather than dig into whether that's
+     Mapnik's AGG-based line offsetter using the other sign convention, or
+     the geographic (y-north-up) vs. raster (y-down) axis flip between
+     PostGIS and what Mapnik actually renders, the offset below is negative
+     — empirically the correct sign for "inside" in this renderer, don't
+     flip it back based on the PostGIS convention alone. Two adjacent
+     polygons then each draw a thin border just inside their own edge: two
+     distinct lines with the actual boundary between them, not one
+     doubled-up stroke. (Doesn't handle holes correctly — the same
+     empirically-chosen sign would push a hole's border the wrong way too.
+     Not worth the extra complexity for how rarely a public-land polygon
+     here has a hole.) See ../../../CUSTOMIZATIONS.md -->
 <Style name="public-lands-border">
 	<Rule>
 		&maxscale_zoom11;
 		&minscale_zoom12;
 		<Filter>([leisure] = 'nature_reserve' or [boundary] = 'protected_area' or [boundary] = 'national_park') and [way_area] &gt; 1E7 and [land_class] = 'federal'</Filter>
-		<LineSymbolizer stroke="&color_land_federal;" stroke-width="5" stroke-opacity="0.8" offset="2.5"/>
+		<LineSymbolizer stroke="&color_land_federal;" stroke-width="5" stroke-opacity="0.8" offset="-2.5"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom11;
 		&minscale_zoom12;
 		<Filter>([leisure] = 'nature_reserve' or [boundary] = 'protected_area' or [boundary] = 'national_park') and [way_area] &gt; 1E7 and [land_class] = 'regional'</Filter>
-		<LineSymbolizer stroke="&color_land_regional;" stroke-width="5" stroke-opacity="0.8" offset="2.5"/>
+		<LineSymbolizer stroke="&color_land_regional;" stroke-width="5" stroke-opacity="0.8" offset="-2.5"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom11;
 		&minscale_zoom12;
 		<Filter>([leisure] = 'nature_reserve' or [boundary] = 'protected_area' or [boundary] = 'national_park') and [way_area] &gt; 1E7 and [land_class] = 'local'</Filter>
-		<LineSymbolizer stroke="&color_land_local;" stroke-width="5" stroke-opacity="0.8" offset="2.5"/>
+		<LineSymbolizer stroke="&color_land_local;" stroke-width="5" stroke-opacity="0.8" offset="-2.5"/>
 	</Rule>
 
 	<Rule>
 		&maxscale_zoom13;
 		&minscale_zoom13;
 		<Filter>([leisure] = 'nature_reserve' or [boundary] = 'protected_area' or [boundary] = 'national_park') and [way_area] &gt; 500000 and [land_class] = 'federal'</Filter>
-		<LineSymbolizer stroke="&color_land_federal;" stroke-width="5" stroke-opacity="0.8" offset="2.5"/>
+		<LineSymbolizer stroke="&color_land_federal;" stroke-width="5" stroke-opacity="0.8" offset="-2.5"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom13;
 		&minscale_zoom13;
 		<Filter>([leisure] = 'nature_reserve' or [boundary] = 'protected_area' or [boundary] = 'national_park') and [way_area] &gt; 500000 and [land_class] = 'regional'</Filter>
-		<LineSymbolizer stroke="&color_land_regional;" stroke-width="5" stroke-opacity="0.8" offset="2.5"/>
+		<LineSymbolizer stroke="&color_land_regional;" stroke-width="5" stroke-opacity="0.8" offset="-2.5"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom13;
 		&minscale_zoom13;
 		<Filter>([leisure] = 'nature_reserve' or [boundary] = 'protected_area' or [boundary] = 'national_park') and [way_area] &gt; 500000 and [land_class] = 'local'</Filter>
-		<LineSymbolizer stroke="&color_land_local;" stroke-width="5" stroke-opacity="0.8" offset="2.5"/>
+		<LineSymbolizer stroke="&color_land_local;" stroke-width="5" stroke-opacity="0.8" offset="-2.5"/>
 	</Rule>
 
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom17;
 		<Filter>([leisure] = 'nature_reserve' or [boundary] = 'protected_area' or [boundary] = 'national_park') and [land_class] = 'federal'</Filter>
-		<LineSymbolizer stroke="&color_land_federal;" stroke-width="5" stroke-opacity="0.8" offset="2.5"/>
+		<LineSymbolizer stroke="&color_land_federal;" stroke-width="5" stroke-opacity="0.8" offset="-2.5"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom17;
 		<Filter>([leisure] = 'nature_reserve' or [boundary] = 'protected_area' or [boundary] = 'national_park') and [land_class] = 'regional'</Filter>
-		<LineSymbolizer stroke="&color_land_regional;" stroke-width="5" stroke-opacity="0.8" offset="2.5"/>
+		<LineSymbolizer stroke="&color_land_regional;" stroke-width="5" stroke-opacity="0.8" offset="-2.5"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom17;
 		<Filter>([leisure] = 'nature_reserve' or [boundary] = 'protected_area' or [boundary] = 'national_park') and [land_class] = 'local'</Filter>
-		<LineSymbolizer stroke="&color_land_local;" stroke-width="5" stroke-opacity="0.8" offset="2.5"/>
+		<LineSymbolizer stroke="&color_land_local;" stroke-width="5" stroke-opacity="0.8" offset="-2.5"/>
 	</Rule>
 </Style>

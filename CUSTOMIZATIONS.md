@@ -8,6 +8,62 @@ pointing back here.
 
 Branch: `custom-style` (off `master`, which tracks upstream).
 
+## 2026-09-03 — Fixed border offset direction, SFO rail-bridge bug; reverted line offset; darker greens
+
+- **Public-land border offset was backwards** (`styles-otm/public-lands-border.xml`):
+  the previous round computed the correct inward direction using
+  PostGIS/GEOS's own `ST_OffsetCurve` convention (positive = left of a
+  CCW ring's direction of travel = inside) and assumed Mapnik's
+  `LineSymbolizer offset` follows the same sign convention. It doesn't —
+  confirmed by rendering, a positive offset pushed the border *outside*
+  each polygon instead. Flipped to `offset="-2.5"`. Didn't chase down
+  *why* the sign differs (Mapnik's AGG-based offsetter using the opposite
+  convention vs. GEOS, or a geographic/raster y-axis flip) — the comment
+  in that file now says explicitly not to re-derive the sign from the
+  PostGIS convention, verify against a render instead.
+- **Passenger-rail line was drawing under rail-bridge casing at SFO**
+  (`opentopomap.xml`): the `"railway-bridges"`/`"railway-bridges-layer2"`
+  layers (tie-mark casing for any `railway=*` way with `bridge != 'no'`)
+  were positioned *before* `"passenger-rail"` in the document — draw
+  order is `<Layer>` element order, so wherever BART/Caltrain/Muni
+  actually crosses on a bridge, the bridge casing painted over the bold
+  red line. Moved `"passenger-rail"` to draw after both railway-bridges
+  layers (but still before `"bridges"`, the *road*-bridge layer — a road
+  overpass legitimately crossing over rail underneath it should still
+  win). Verified: the SFO crop that previously showed a broken/gapped red
+  line now shows it unbroken through the interchange.
+- **Reverted the bike-infrastructure/bus-routes lateral offset**
+  (`styles-otm/bike-infrastructure.xml`, `styles-otm/bus-routes.xml`):
+  offsetting both to opposite sides so a same-road bus route and "shared"
+  bike lane would read as parallel lines had two problems on reflection:
+  it shifts *every* line off the true centerline all the time, not just
+  where an overlap actually exists, and an offset by itself doesn't
+  distinguish "these two overlap" from "these two happen to run near each
+  other" — it's not an overlap indicator, just a fixed cosmetic shift.
+  Both layers are back to centered, unoffset lines.
+  - Options considered for actually surfacing overlap, not yet
+    implemented: (1) `comp-op="multiply"` (or `darken`) on one of the two
+    LineSymbolizers — overlapping strokes blend into a visibly different
+    combined color/darkness without moving either line, cheap, but only
+    reveals overlap where the two geometries are pixel-exact (bus GTFS
+    shapes are independently-digitized and don't share vertices with OSM
+    bike-infra ways, so near-miss-but-not-exact overlaps might not blend
+    cleanly at all zoom levels); (2) precompute an actual overlap table —
+    `ST_DWithin(bus_shape, bike_infra_way, ~5m)` buffered intersection,
+    similar in spirit to the bike-route/infra suppression from the
+    previous round but necessarily spatial (not a way-id match) since
+    GTFS geometries aren't OSM ways — and render the overlapping portion
+    as a third, explicitly-styled category (e.g. a distinct color or a
+    two-tone dashed line) instead of inferring it visually. (2) actually
+    answers "is there a way to identify the places where they overlap" —
+    yes, spatially, and it's a one-time precompute like the border/route
+    work above, not expensive per render. Neither implemented pending a
+    decision on which tradeoff is worth it.
+- **Bike infrastructure colors darkened** (`inc/entities.xml.inc`):
+  `&color_bike_dedicated;` `#1a5c1a` → `#0e4d0e`, `&color_bike_shared;`
+  `#8fce6a` → `#5a9c3a` — the previous round's light green (shared) read
+  as too pale/washed out next to the rest of the palette.
+
 ## 2026-09-02 — Solid bike infra, route/infra overlap suppression, parallel offsets, inset land borders
 
 - **Bike infrastructure lines now solid** (`styles-otm/bike-infrastructure.xml`):

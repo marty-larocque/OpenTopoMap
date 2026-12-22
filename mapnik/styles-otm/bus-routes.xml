@@ -9,26 +9,31 @@
      a later step: computing trips-per-hour from stop_times.txt and using
      it to drive width/color instead of this flat treatment). All routes,
      all agencies, one color for now — see ../../../CUSTOMIZATIONS.md.
-     Offset to the opposite side of the centerline from
-     bike-infrastructure.xml's offset, same magnitude per zoom tier — a bus
-     route and a "shared" bike lane are both effectively drawn on the
-     road's own centerline (no separate geometry), so without this they'd
-     draw exactly on top of each other; with it, they read as two parallel
-     lines. -->
+
+     No lateral offset — briefly tried offsetting this + bike-infrastructure
+     to opposite sides so a bus route and a same-road "shared" bike lane
+     would read as two parallel lines instead of one blended stroke.
+     Reverted: it shifted every line off the true road centerline all the
+     time, not just where an overlap exists, and offset by itself doesn't
+     tell you *that* two things overlap, just that something is drawn
+     nearby — no better than the overlap it was meant to fix. See
+     ../../../CUSTOMIZATIONS.md for the options considered instead
+     (comp-op blending, or a precomputed overlap table + a third,
+     explicitly-labeled style) and why neither is implemented yet. -->
 <Style name="bus-routes">
 	<Rule>
 		&maxscale_zoom12;
 		&minscale_zoom13;
-		<LineSymbolizer stroke="&color_bus_route;" stroke-width="1" stroke-opacity="0.35" offset="1.5" />
+		<LineSymbolizer stroke="&color_bus_route;" stroke-width="1" stroke-opacity="0.35" />
 	</Rule>
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom14;
-		<LineSymbolizer stroke="&color_bus_route;" stroke-width="1.5" stroke-opacity="0.4" offset="2" />
+		<LineSymbolizer stroke="&color_bus_route;" stroke-width="1.5" stroke-opacity="0.4" />
 	</Rule>
 	<Rule>
 		&maxscale_zoom15;
 		&minscale_zoom17;
-		<LineSymbolizer stroke="&color_bus_route;" stroke-width="2" stroke-opacity="0.4" offset="2.5" />
+		<LineSymbolizer stroke="&color_bus_route;" stroke-width="2" stroke-opacity="0.4" />
 	</Rule>
 </Style>

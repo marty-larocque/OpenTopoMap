@@ -11,51 +11,49 @@
      designated on an ordinary road with no separate cycleway tag). Both
      solid (was dashed teal for "shared" — a solid/dashed distinction reads
      as "certain vs. uncertain", not useful here; color alone carries the
-     dedicated/shared distinction). Offset a few px to one side of the
-     centerline (positive = left of the way's digitised direction): mainly
-     matters for "shared", which is often just a tag on the road's own way
-     and would otherwise draw exactly on top of a same-road bus-routes line
-     — see bus-routes.xml, which offsets the same amount the other
-     direction, so the two read as parallel lines instead of one blended
-     stroke. Applied to "dedicated" too for consistency, though it's
-     usually its own separate way already and rarely coincides with
-     anything. See ../../../CUSTOMIZATIONS.md -->
+     dedicated/shared distinction).
+
+     No lateral offset — tried offsetting this + bus-routes.xml in
+     opposite directions so a "shared"-class way and a same-road bus route
+     would read as parallel lines instead of overlapping; reverted (see
+     bus-routes.xml and ../../../CUSTOMIZATIONS.md for why, and for the
+     options considered instead). -->
 <Style name="bike-infrastructure">
 	<Rule>
 		&maxscale_zoom12;
 		&minscale_zoom13;
 		<Filter>[bike_class] = 'dedicated'</Filter>
-		<LineSymbolizer stroke="&color_bike_dedicated;" stroke-width="1" stroke-opacity="0.85" offset="-1.5" />
+		<LineSymbolizer stroke="&color_bike_dedicated;" stroke-width="1" stroke-opacity="0.85" />
 	</Rule>
 	<Rule>
 		&maxscale_zoom12;
 		&minscale_zoom13;
 		<Filter>[bike_class] = 'shared'</Filter>
-		<LineSymbolizer stroke="&color_bike_shared;" stroke-width="0.8" stroke-opacity="0.8" offset="-1.5" />
+		<LineSymbolizer stroke="&color_bike_shared;" stroke-width="0.8" stroke-opacity="0.8" />
 	</Rule>
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom14;
 		<Filter>[bike_class] = 'dedicated'</Filter>
-		<LineSymbolizer stroke="&color_bike_dedicated;" stroke-width="1.5" stroke-opacity="0.85" offset="-2" />
+		<LineSymbolizer stroke="&color_bike_dedicated;" stroke-width="1.5" stroke-opacity="0.85" />
 	</Rule>
 	<Rule>
 		&maxscale_zoom15;
 		&minscale_zoom17;
 		<Filter>[bike_class] = 'dedicated'</Filter>
-		<LineSymbolizer stroke="&color_bike_dedicated;" stroke-width="2" stroke-opacity="0.85" offset="-2.5" />
+		<LineSymbolizer stroke="&color_bike_dedicated;" stroke-width="2" stroke-opacity="0.85" />
 	</Rule>
 
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom14;
 		<Filter>[bike_class] = 'shared'</Filter>
-		<LineSymbolizer stroke="&color_bike_shared;" stroke-width="1.2" stroke-opacity="0.8" offset="-2" />
+		<LineSymbolizer stroke="&color_bike_shared;" stroke-width="1.2" stroke-opacity="0.8" />
 	</Rule>
 	<Rule>
 		&maxscale_zoom15;
 		&minscale_zoom17;
 		<Filter>[bike_class] = 'shared'</Filter>
-		<LineSymbolizer stroke="&color_bike_shared;" stroke-width="1.6" stroke-opacity="0.8" offset="-2.5" />
+		<LineSymbolizer stroke="&color_bike_shared;" stroke-width="1.6" stroke-opacity="0.8" />
 	</Rule>
 </Style>

@@ -463,24 +463,6 @@
 		</Datasource>
 	</Layer>
 
-	<!-- CUSTOMIZATION: new layer. See ../CUSTOMIZATIONS.md and
-	     styles-otm/passenger-rail.xml for why this is a separate layer
-	     sourced from route_ways instead of styling planet_osm_line. -->
-	<Layer name="passenger-rail">
-		<StyleName>passenger-rail</StyleName>
-		<Datasource>
-			<!-- NOTE: keep the column named "geom" (route_ways' real column
-			     name), not aliased to "way" like everywhere else in this
-			     file — mapnik's postgis plugin auto-detects the geometry
-			     column by looking up the source table in PostGIS'
-			     geometry_columns catalog, which doesn't know about our
-			     alias, not by parsing the SELECT list. -->
-			<Parameter name="table">(SELECT geom, routes, electrified, tunnel FROM route_ways WHERE routes ~ 'train|subway|light_rail|tram') AS passenger_rail </Parameter>
-			<Parameter name="dbname">gis</Parameter>
-			&postgis-settings;
-		</Datasource>
-	</Layer>
-
 	<!-- CUSTOMIZATION: new layer. Way-level infrastructure tags, from the
 	     classic-backend gis db (not route_ways) — see
 	     styles-otm/bike-infrastructure.xml. See ../CUSTOMIZATIONS.md -->
@@ -561,6 +543,34 @@
 		</Datasource>
 	</Layer>
 	
+	<!-- CUSTOMIZATION: moved here (was right after "railways", before
+	     "bike-infrastructure") — "railway-bridges"/"railway-bridges-layer2"
+	     above draw the tie-mark bridge casing for a rail way with
+	     bridge!='no', and were positioned *before* passenger-rail, so
+	     wherever BART/Caltrain/Muni actually crosses on a bridge (e.g. near
+	     SFO), the bridge casing drew on top of and hid the bold red
+	     passenger-rail line for that segment. Moved to after both
+	     railway-bridges layers (but still before "bridges", the *road*
+	     bridge layer — a road overpass legitimately crossing over a rail
+	     line underneath it should still draw on top). See
+	     ../CUSTOMIZATIONS.md and styles-otm/passenger-rail.xml for why this
+	     is a separate layer sourced from route_ways instead of styling
+	     planet_osm_line. -->
+	<Layer name="passenger-rail">
+		<StyleName>passenger-rail</StyleName>
+		<Datasource>
+			<!-- NOTE: keep the column named "geom" (route_ways' real column
+			     name), not aliased to "way" like everywhere else in this
+			     file — mapnik's postgis plugin auto-detects the geometry
+			     column by looking up the source table in PostGIS'
+			     geometry_columns catalog, which doesn't know about our
+			     alias, not by parsing the SELECT list. -->
+			<Parameter name="table">(SELECT geom, routes, electrified, tunnel FROM route_ways WHERE routes ~ 'train|subway|light_rail|tram') AS passenger_rail </Parameter>
+			<Parameter name="dbname">gis</Parameter>
+			&postgis-settings;
+		</Datasource>
+	</Layer>
+
 	<Layer name="bridges">
 		<StyleName>bridges-casing</StyleName>
 		<StyleName>bridges-fill</StyleName>
@@ -568,7 +578,7 @@
 		<StyleName>trams</StyleName>
 		<StyleName>road-names-text</StyleName>
 		<Datasource>
-			<Parameter name="table">(SELECT way,ST_Length(way) AS length,highway,construction,service,surface,tracktype,layer,name,railway,oneway,leisure,sport,attraction,electrified FROM planet_osm_line WHERE (bridge != 'no') AND (highway IS NOT NULL OR railway = 'tram' OR leisure='track' OR attraction='summer_toboggan') AND (layer IS NULL OR layer &lt;= '1')) AS roads </Parameter> 
+			<Parameter name="table">(SELECT way,ST_Length(way) AS length,highway,construction,service,surface,tracktype,layer,name,railway,oneway,leisure,sport,attraction,electrified FROM planet_osm_line WHERE (bridge != 'no') AND (highway IS NOT NULL OR railway = 'tram' OR leisure='track' OR attraction='summer_toboggan') AND (layer IS NULL OR layer &lt;= '1')) AS roads </Parameter>
 			<Parameter name="dbname">gis</Parameter>
 			&postgis-settings;
 		</Datasource>

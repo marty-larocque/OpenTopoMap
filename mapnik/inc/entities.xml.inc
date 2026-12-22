@@ -62,8 +62,8 @@
 
 <!-- CUSTOMIZATION: bike infrastructure (physically dedicated vs. shared
      with motor traffic) and named/signed bike routes. See ../../../CUSTOMIZATIONS.md -->
-<!ENTITY color_bike_dedicated "#1a5c1a">
-<!ENTITY color_bike_shared "#8fce6a">
+<!ENTITY color_bike_dedicated "#0e4d0e">
+<!ENTITY color_bike_shared "#5a9c3a">
 <!ENTITY color_bike_route "#8e44ad">
 
 <!-- CUSTOMIZATION: GTFS bus routes (511.org regional feed). See ../../../CUSTOMIZATIONS.md -->
