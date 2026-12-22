@@ -463,68 +463,6 @@
 		</Datasource>
 	</Layer>
 
-	<!-- CUSTOMIZATION: new layer. GTFS bus route shapes (511.org regional
-	     feed), imported via ogr2ogr into its own table — see
-	     styles-otm/bus-routes.xml and ../CUSTOMIZATIONS.md. Moved here
-	     (was after bike-routes, below) so bike-infrastructure/bike-routes
-	     draw on top of bus-routes instead of the other way around. -->
-	<Layer name="bus-routes">
-		<StyleName>bus-routes</StyleName>
-		<Datasource>
-			<Parameter name="table">(SELECT way, route_id, route_short_name FROM gtfs_bus_routes) AS bus_routes </Parameter>
-			<Parameter name="dbname">gis</Parameter>
-			&postgis-settings;
-		</Datasource>
-	</Layer>
-
-	<!-- CUSTOMIZATION: new layer. Way-level infrastructure tags, from the
-	     classic-backend gis db (not route_ways) — see
-	     styles-otm/bike-infrastructure.xml. See ../CUSTOMIZATIONS.md -->
-	<Layer name="bike-infrastructure">
-		<StyleName>bike-infrastructure</StyleName>
-		<Datasource>
-			<!-- NOTE 1: the bike_class filter has to be nested inside the
-			     outermost parens, not appended after "AS bike_infra": mapnik's
-			     postgis plugin appends its own bbox "WHERE way && ..." directly
-			     after whatever we give it, assuming (correctly, everywhere else
-			     in this file) that our string doesn't already end in a WHERE.
-			     NOTE 2: osm_id > 0 excludes synthetic rows osm2pgsql's classic
-			     backend creates for type=route relations (negative osm_id =
-			     -relation_id — the same mechanism the existing ferry-routes
-			     layer above relies on, via the "route" tag being an imported
-			     column). Caltrain's own route relation is tagged bicycle=yes
-			     (meaning "bikes allowed on board", standard PT tagging) —
-			     without this exclusion it was matching our bicycle='yes' check
-			     and drawing a "shared" bike line the entire length of the
-			     Caltrain corridor, directly on top of the red passenger-rail
-			     line. See ../CUSTOMIZATIONS.md -->
-			<Parameter name="table">(SELECT * FROM (SELECT way, CASE WHEN highway = 'cycleway' OR cycleway = 'track' OR "cycleway:left" = 'track' OR "cycleway:right" = 'track' OR "cycleway:both" = 'track' OR (highway IN ('path','footway','bridleway') AND bicycle = 'designated') THEN 'dedicated' WHEN cycleway IN ('lane','shared_lane') OR "cycleway:left" IN ('lane','shared_lane') OR "cycleway:right" IN ('lane','shared_lane') OR "cycleway:both" IN ('lane','shared_lane') OR bicycle IN ('designated','yes') THEN 'shared' ELSE NULL END AS bike_class FROM planet_osm_line WHERE osm_id > 0 AND (highway = 'cycleway' OR cycleway IS NOT NULL OR "cycleway:left" IS NOT NULL OR "cycleway:right" IS NOT NULL OR "cycleway:both" IS NOT NULL OR bicycle IS NOT NULL)) sub WHERE bike_class IS NOT NULL) AS bike_infra </Parameter>
-			<Parameter name="dbname">gis</Parameter>
-			&postgis-settings;
-		</Datasource>
-	</Layer>
-
-	<!-- CUSTOMIZATION: new layer. Named/signed route relations, from
-	     route_ways (flex backend) — see styles-otm/bike-routes.xml.
-	     See ../CUSTOMIZATIONS.md -->
-	<Layer name="bike-routes">
-		<StyleName>bike-routes</StyleName>
-		<Datasource>
-			<Parameter name="table">(SELECT geom, routes FROM route_ways WHERE routes ~ 'bicycle') AS bike_routes </Parameter>
-			<Parameter name="dbname">gis</Parameter>
-			&postgis-settings;
-		</Datasource>
-	</Layer>
-
-	<Layer name="ferry-routes">
-		<StyleName>ferry-routes</StyleName>
-		<Datasource>
-			<Parameter name="table">(SELECT way,route FROM planet_osm_line WHERE route IS NOT NULL) AS route </Parameter>
-			<Parameter name="dbname">gis</Parameter>
-			&postgis-settings;
-		</Datasource>
-	</Layer>
-	
 	<Layer name="railway-bridges">
 		<StyleName>railway-bridges-casing</StyleName>
 		<StyleName>railway-bridges</StyleName>
@@ -621,6 +559,12 @@
 		</Datasource>
 	</Layer>
 
+	<!-- CUSTOMIZATION: disabled, both the line pattern (power=line/
+	     minor_line ways) and the point icons below (power=tower/pole) —
+	     see ../CUSTOMIZATIONS.md. The point layer was already disabled;
+	     this also drops the actual overhead-line ways per an explicit
+	     ask to remove power infrastructure from the map entirely. -->
+	<!--
 	<Layer name="powerlines">
 		<StyleName>powerlines</StyleName>
 		<Datasource>
@@ -629,17 +573,6 @@
 			&postgis-settings;
 		</Datasource>
 	</Layer>
-	<!-- CUSTOMIZATION: disabled. power=pole is mapped densely in US urban
-	     OSM data (often one node per utility pole), so at street level this
-	     layer drew a small black square at every pole along nearly every
-	     street — dense enough to look like a repeating tick pattern on the
-	     roads themselves rather than individually meaningful icons.
-	     power=tower (transmission pylons) went with it rather than
-	     splitting the layer, since it's the same category of clutter for a
-	     print topo map. powerlines.xml/the "powerlines" Layer (the actual
-	     line ways) is untouched — this was specifically about the point
-	     icons. See ../CUSTOMIZATIONS.md -->
-	<!--
 	<Layer name="powertowers">
 		<StyleName>powertowers</StyleName>
 		<Datasource>
@@ -649,6 +582,70 @@
 		</Datasource>
 	</Layer>
 	-->
+
+	<!-- CUSTOMIZATION: bus-routes/bike-infrastructure/bike-routes/
+	     ferry-routes moved here (were right after "railways", well before
+	     railway-bridges/passenger-rail/bridges) per an explicit draw-order
+	     ask: buses should sit on top of nearly everything, including
+	     bridges (previously railway-bridges/bridges drew over bus-routes,
+	     covering it wherever a bus route crosses a bridge — same class of
+	     bug as the earlier SFO passenger-rail/bridge issue); bikes should
+	     be on top of everything, including rail. Order here (bottom to
+	     top): bus-routes, then bike-infrastructure, then bike-routes —
+	     satisfies "bikes on top of everything except nothing, buses on
+	     top of everything except bikes." ferry-routes tags along after
+	     bike-routes, same relative position it had before this move. See
+	     ../CUSTOMIZATIONS.md -->
+	<Layer name="bus-routes">
+		<StyleName>bus-routes</StyleName>
+		<Datasource>
+			<Parameter name="table">(SELECT way, route_id, route_short_name FROM gtfs_bus_routes) AS bus_routes </Parameter>
+			<Parameter name="dbname">gis</Parameter>
+			&postgis-settings;
+		</Datasource>
+	</Layer>
+
+	<Layer name="bike-infrastructure">
+		<StyleName>bike-infrastructure</StyleName>
+		<Datasource>
+			<!-- NOTE 1: the bike_class filter has to be nested inside the
+			     outermost parens, not appended after "AS bike_infra": mapnik's
+			     postgis plugin appends its own bbox "WHERE way && ..." directly
+			     after whatever we give it, assuming (correctly, everywhere else
+			     in this file) that our string doesn't already end in a WHERE.
+			     NOTE 2: osm_id > 0 excludes synthetic rows osm2pgsql's classic
+			     backend creates for type=route relations (negative osm_id =
+			     -relation_id — the same mechanism the existing ferry-routes
+			     layer above relies on, via the "route" tag being an imported
+			     column). Caltrain's own route relation is tagged bicycle=yes
+			     (meaning "bikes allowed on board", standard PT tagging) —
+			     without this exclusion it was matching our bicycle='yes' check
+			     and drawing a "shared" bike line the entire length of the
+			     Caltrain corridor, directly on top of the red passenger-rail
+			     line. See ../CUSTOMIZATIONS.md -->
+			<Parameter name="table">(SELECT * FROM (SELECT way, CASE WHEN highway = 'cycleway' OR cycleway = 'track' OR "cycleway:left" = 'track' OR "cycleway:right" = 'track' OR "cycleway:both" = 'track' OR (highway IN ('path','footway','bridleway') AND bicycle = 'designated') THEN 'dedicated' WHEN cycleway IN ('lane','shared_lane') OR "cycleway:left" IN ('lane','shared_lane') OR "cycleway:right" IN ('lane','shared_lane') OR "cycleway:both" IN ('lane','shared_lane') OR bicycle IN ('designated','yes') THEN 'shared' ELSE NULL END AS bike_class FROM planet_osm_line WHERE osm_id > 0 AND (highway = 'cycleway' OR cycleway IS NOT NULL OR "cycleway:left" IS NOT NULL OR "cycleway:right" IS NOT NULL OR "cycleway:both" IS NOT NULL OR bicycle IS NOT NULL)) sub WHERE bike_class IS NOT NULL) AS bike_infra </Parameter>
+			<Parameter name="dbname">gis</Parameter>
+			&postgis-settings;
+		</Datasource>
+	</Layer>
+
+	<Layer name="bike-routes">
+		<StyleName>bike-routes</StyleName>
+		<Datasource>
+			<Parameter name="table">(SELECT geom, routes FROM route_ways WHERE routes ~ 'bicycle') AS bike_routes </Parameter>
+			<Parameter name="dbname">gis</Parameter>
+			&postgis-settings;
+		</Datasource>
+	</Layer>
+
+	<Layer name="ferry-routes">
+		<StyleName>ferry-routes</StyleName>
+		<Datasource>
+			<Parameter name="table">(SELECT way,route FROM planet_osm_line WHERE route IS NOT NULL) AS route </Parameter>
+			<Parameter name="dbname">gis</Parameter>
+			&postgis-settings;
+		</Datasource>
+	</Layer>
 
 	<Layer name="text-natural-areas-lowzoom">
 	 <StyleName>text-natural-areas-lowzoom</StyleName>

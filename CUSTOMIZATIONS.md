@@ -8,6 +8,55 @@ pointing back here.
 
 Branch: `custom-style` (off `master`, which tracks upstream).
 
+## 2026-09-03 (2) — Power lines removed, full bus/bike z-order pass, white road labels, legend
+
+- **Power lines removed too** (`opentopomap.xml`): the previous round only
+  disabled the point icons (`power=pole`/`tower`); this also comments out
+  the `"powerlines"` Layer (the actual overhead-line ways, `LinePatternSymbolizer`),
+  per an explicit follow-up ask to remove power infrastructure from the
+  map entirely, not just the point clutter.
+- **Full draw-order pass for bus/bike/rail** (`opentopomap.xml`): a
+  screenshot showed a bus route visibly breaking at a highway interchange
+  — the earlier round only moved `"bus-routes"` to draw before
+  `"bike-infrastructure"`/`"bike-routes"`, but left the whole block early
+  in the document, still *before* `"railway-bridges"`/`"bridges"`, so road
+  bridges were painting over bus routes wherever they crossed one (the
+  same class of bug as the earlier SFO passenger-rail case, just for a
+  different layer). Moved `"bus-routes"`/`"bike-infrastructure"`/
+  `"bike-routes"`/`"ferry-routes"` as a block to right after `"cablecars"`
+  — i.e. after every road, rail, and bridge layer. Relative order within
+  the block (bus, then bike-infrastructure, then bike-routes) is
+  unchanged, so: bikes draw on top of literally everything else in the
+  map (including passenger rail, which they previously drew *under*);
+  buses draw on top of everything except bikes. Verified via a re-render
+  crop at the Alemany Maze interchange (bus line now continuous through
+  it) and at a bike-infra/passenger-rail crossing near UCSF Parnassus
+  (green bike line now visibly on top of the red rail line, not broken by
+  it).
+- **Road name label halos for motorway/trunk/primary/secondary/tertiary
+  changed from orange/yellow to white** (`styles-otm/road-names-text.xml`):
+  these 6 rules had a hardcoded orange (`rgba(253,181,72,*)`) or yellow
+  (`rgba(253,253,79,*)`) halo left over from when `&color_roads_1;`/
+  `&color_roads_2;` were those colors — missed in the earlier round that
+  changed the *road* fill to white, since these are independent literal
+  values, not references to the same entities. Every other road class's
+  label already used a plain white halo (the `ElseFilter` rules). Changed
+  all 6 to white, matching the `ElseFilter` opacity at the same zoom.
+- **Legend added** (`Dockerfile` — added `python3-pil` — new
+  `scripts/09_add_legend.py`, called from `entrypoint.sh` right after
+  rendering): Mapnik has no legend renderer and this pipeline has no other
+  image-compositing tool, so this opens the finished PNG with Pillow and
+  draws swatches + labels directly onto a corner (bottom-left by default —
+  lands over open water for this bbox). Covers this fork's own additions
+  (rail, bike infra/routes, bus routes, public land classes) plus a
+  handful of base OpenTopoMap elements for scale (contour, water, forest,
+  building). Colors in `ENTRIES` are hand-kept in sync with the style
+  files/entities, not computed from them — re-check both if a color
+  changes. `Image.MAX_IMAGE_PIXELS` explicitly disabled since the default
+  Pillow decompression-bomb guard would otherwise warn (this render) or
+  outright raise (the larger `--width 16000 --height 19350` render
+  mentioned in the README) on our own legitimately-large file.
+
 ## 2026-09-03 — Power-pole dots removed, building opacity lowered, bike/bus draw order, crossing icon removed, white highways
 
 - **Power poles/towers no longer rendered** (`opentopomap.xml`, "powertowers"
