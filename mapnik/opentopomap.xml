@@ -895,7 +895,37 @@
 	<Layer name="stations" clear-label-cache="on">
 		<StyleName>stations</StyleName>
 		<Datasource>
-			<Parameter name="table">(SELECT name, ST_Centroid(ST_Collect(way)) AS way, count(DISTINCT mode) AS n_modes, max(CASE WHEN mode != 'light_rail' THEN 1 ELSE 0 END) AS has_heavy FROM (SELECT name, way, CASE WHEN subway = 'yes' or station = 'subway' THEN 'bart' WHEN station = 'light_rail' THEN 'light_rail' ELSE 'mainline' END AS mode, ST_ClusterDBSCAN(way, eps := 400, minpoints := 1) OVER (PARTITION BY name) AS cluster_id FROM planet_osm_point WHERE (railway = 'station' OR railway = 'halt') AND name IS NOT NULL AND (network IS NULL OR network != 'SFO AirTrain')) sub GROUP BY name, cluster_id) AS stations</Parameter>
+			<!-- CUSTOMIZATION: clusters purely by proximity (eps := 170, no
+		     PARTITION BY name) — was PARTITION BY name, which only merged
+		     points that already shared the exact same name string. That
+		     missed real transfer points where different agencies name
+		     their own platform differently for the same physical stop:
+		     e.g. Muni's "4th & King" + "Caltrain" vs. Caltrain's own
+		     "San Francisco 4th & King Street" (153m apart, 3 points, 2
+		     different modes — a real transfer, but 3 different name
+		     strings); Muni's "Church" vs. "Church Street & Market
+		     Street" (47m apart, same station, two differently-named
+		     platform nodes). Picking eps: found via a full pairwise
+		     distance scan of every station pair within 500m — the
+		     largest true same-station gap in this bbox is 153m (the
+		     4th & King case above); the smallest gap between two
+		     genuinely different, adjacent-but-separate stations is
+		     192.8m ("Laflin Park"/"Rio Vista Junction", a heritage
+		     railway with closely-spaced named waypoints that are not
+		     the same stop). 170 sits in the middle with margin both
+		     ways. (One real near-miss just above this range, not
+		     merged: Caltrain's "Mountain View" and VTA's "Downtown
+		     Mountain View" light-rail terminus, 182m apart — arguably
+		     also a transfer point, left alone since it wasn't reported
+		     as a problem and 170 already comfortably clears every
+		     case that was.) Since points no longer share a name within
+		     a cluster, GROUP BY is on cluster_id alone, and the
+		     representative name is the longest of the names in the
+		     cluster (array_agg ordered by length) — avoids picking a
+		     generic single-word name like "Caltrain" or "Church" over
+		     the more descriptive intersection-style name when both
+		     exist for the same cluster. See ../CUSTOMIZATIONS.md -->
+		<Parameter name="table">(SELECT (array_agg(name ORDER BY char_length(name) DESC, name))[1] AS name, ST_Centroid(ST_Collect(way)) AS way, count(DISTINCT mode) AS n_modes, max(CASE WHEN mode != 'light_rail' THEN 1 ELSE 0 END) AS has_heavy FROM (SELECT name, way, CASE WHEN subway = 'yes' or station = 'subway' THEN 'bart' WHEN station = 'light_rail' THEN 'light_rail' ELSE 'mainline' END AS mode, ST_ClusterDBSCAN(way, eps := 170, minpoints := 1) OVER () AS cluster_id FROM planet_osm_point WHERE (railway = 'station' OR railway = 'halt') AND name IS NOT NULL AND (network IS NULL OR network != 'SFO AirTrain')) sub GROUP BY cluster_id) AS stations</Parameter>
 			<Parameter name="dbname">gis</Parameter>
 			&postgis-settings;
 		</Datasource>

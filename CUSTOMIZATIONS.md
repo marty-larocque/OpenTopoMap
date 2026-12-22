@@ -8,6 +8,44 @@ pointing back here.
 
 Branch: `custom-style` (off `master`, which tracks upstream).
 
+## 2026-09-04 — Station clustering: spatial only, not partitioned by name
+
+- **`stations` Layer SQL** (`opentopomap.xml`): `ST_ClusterDBSCAN` was
+  `PARTITION BY name`, so it only ever merged points that already shared
+  the exact same name string. That missed real multi-agency transfer
+  points where each agency names its own platform differently: Muni's
+  "4th & King" + a Muni platform literally named "Caltrain" vs.
+  Caltrain's own "San Francisco 4th & King Street" (3 points, 2 modes,
+  up to 153m apart, 3 different name strings, reported via screenshot as
+  still showing multiple dots); Muni's "Church" vs. "Church Street &
+  Market Street" (47m apart, same station). Switched to clustering by
+  proximity alone (no `PARTITION BY`), and `GROUP BY cluster_id` instead
+  of `(name, cluster_id)` since a cluster's points no longer share a
+  name — the representative label is now the longest name in the
+  cluster (`array_agg(name ORDER BY char_length(name) DESC, name)`),
+  which reliably prefers a descriptive name like "San Francisco 4th &
+  King Street" or "Church Street & Market Street" over a generic single
+  word like "Caltrain" or "Church".
+  - Picking `eps`: ran a full pairwise distance scan of every station
+    within 500m of another. Largest true same-station gap found: 153m
+    (4th & King). Smallest gap between two genuinely different, merely
+    adjacent stations: 192.8m ("Laflin Park"/"Rio Vista Junction", a
+    heritage railway with closely-spaced distinct named waypoints — not
+    the same stop). Set `eps := 170`, comfortably inside that margin on
+    both sides. (SFO AirTrain's very tightly-spaced terminal/garage stops
+    — some under 150m apart — are already excluded upstream by the
+    existing `network != 'SFO AirTrain'` filter, so they didn't factor
+    into this.) One near-miss just outside the chosen range, deliberately
+    left alone: Caltrain's "Mountain View" and VTA's "Downtown Mountain
+    View" light-rail terminus, 182m apart — arguably also a transfer
+    point, but wasn't reported as broken and 170 already covers
+    everything that was.
+  - Verified via re-render + crops at both reported locations: each now
+    shows one marker, correctly sized as a transfer station (2 distinct
+    modes), while every genuinely-separate nearby stop (Fourth/Brannan,
+    2nd & King, Mission Rock, Duboce Avenue & Church Street, Church
+    Street & 18th Street, Castro) stayed separate.
+
 ## 2026-09-03 (6) — Corrections to the previous entry: dedup direction, and the *actual* reason labels were missing
 
 Two corrections to "(5)" below, both from direct user pushback that turned
