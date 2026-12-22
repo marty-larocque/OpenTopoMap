@@ -72,6 +72,66 @@ Branch: `custom-style` (off `master`, which tracks upstream).
     operator matching. More correct, marginal gain over B for this specific
     region given B already tests out reasonably clean.
 
+## 2026-09-02 — Transit/building/public-lands refinements (round 2)
+
+- **Dropped the black tie-mark pattern** (`styles-otm/railways.xml`,
+  `styles-otm/railway-bridges.xml`): the previous round left it drawing
+  under the new red line; removed entirely for passenger rail (redundant
+  once the line is bold red on its own). Service/narrow_gauge/funicular/
+  disused untouched.
+- **Cable cars excluded from red** (`styles-otm/trams.xml`): SF's cable cars
+  (Powell-Mason/Powell-Hyde/California St) and the historic streetcars
+  (Muni E/F heritage lines) are both `railway=tram` — the only distinguishing
+  tag is `electrified` (cable cars: `no`; streetcars: `contact_line`), found
+  by dumping raw tags with `osmium getid` on an unnamed tram way and noticing
+  `gauge=1067`/`electrified=no` vs. the named "Muni E" way's `gauge=1435`/
+  `electrified=contact_line`. Added `electrified` as a new osm2pgsql column
+  (`osm2pgsql/opentopomap.style`, reimported) and to every Layer query using
+  the `trams` StyleName (`roads`, `bridges`, `bridges-layer2`,
+  `bridges-layer3` in `opentopomap.xml`).
+- **AirTrain stops excluded** (`styles-otm/symbols-stations.xml`): SFO
+  AirTrain stops are `railway=station station=light_rail`, tagged
+  identically to real Muni Metro/VTA stations except for
+  `network='SFO AirTrain'`. Added `network` as a new osm2pgsql column,
+  selected it in the `symbols-stations` layer query, filtered AirTrain out.
+- **Caltrain sized to match BART** (`styles-otm/symbols-stations.xml`): split
+  the one generic "any non-BART station" tier into two — Caltrain (heavy
+  rail, `station` tag is null) now uses the same marker/icon sizes as BART's
+  `railway-points.xml`; Muni Metro/VTA light rail (`station='light_rail'`)
+  keeps the smaller size from the previous round.
+- **Rail draws on top of roads/buildings** (`opentopomap.xml`): moved the
+  `"railways"` `<Layer>` block from just before `"roads-lowzoom"` to just
+  after `"roads"` — draw order in Mapnik XML is `<Layer>` element order in
+  the document (a separate, unrelated ordering from the entity/include list
+  near the top of the file, which only controls where `<Style>` text gets
+  inserted and turned out not to matter for this). Still before all
+  `railway-points`/`text-*` label layers, so labels stay on top.
+- **Building outlines also 50% transparent** (`styles-otm/buildings.xml`):
+  previous round only did `fill-opacity`; added `stroke-opacity="0.5"` too.
+- **Public lands color-coded by manager type, not one flat color**
+  (`inc/entities.xml.inc` new `&color_land_federal/regional/local;`,
+  `styles-otm/areas.xml`, `styles-otm/public-lands-text.xml`,
+  `opentopomap.xml` "areas" + "public-lands-text" queries): this is Option B
+  from the previous round, computed as a `land_class` SQL `CASE` on
+  `operator ILIKE` patterns (federal: NPS/USFWS/BLM/USFS; regional: Midpen/
+  CA State Parks/East Bay Regional Park District/CA Fish & Wildlife; else
+  local) — federal is brown, regional olive, local muted teal-green.
+  Also imported `protect_class`/`designation` (Option C) to check whether
+  any known public land in this bbox lacks both `boundary=protected_area`/
+  `national_park` *and* `leisure=nature_reserve` (the two tags our filter
+  already matches on) — **checked, it doesn't**: every polygon with
+  `protect_class`/`designation` set in this data already has one of those
+  two tags too, and every polygon whose `operator` names a park agency
+  (Midpen, NPS, state parks, regional park districts) already has one of
+  them as well. So the columns are imported and available, but didn't
+  expand what's shown — the operator-based color-coding was the actual
+  value-add here, not protect_class.
+- Multi-line SQL in a `<Parameter name="table">` broke mapnik's postgis
+  plugin geometry-column auto-detection (regex-based, apparently line-
+  sensitive) — hit `RuntimeError: PostGIS: geometry name lookup failed`
+  until the two new `CASE` queries were collapsed to one line each, matching
+  every other query in the file.
+
 ## How to extend this
 
 - **Colors/widths/opacity** → edit the relevant `styles-otm/*.xml` file
