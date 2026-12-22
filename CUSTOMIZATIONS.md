@@ -36,6 +36,42 @@ Branch: `custom-style` (off `master`, which tracks upstream).
   to the z17 pattern fill. Outlines (`LineSymbolizer`) left solid — the
   dense building fill at print scale was reading as near-solid black blocks.
 
+## 2026-09-02 — Public/protected land visibility (Option A of 3 — see below)
+
+- **Protected land now shows regardless of tagging style**
+  (`styles-otm/areas.xml`, `opentopomap.xml` "areas" layer query): upstream
+  only outlined `leisure=nature_reserve` polygons. Checked actual data in
+  this bbox — Midpen/MROSD preserves (Windy Hill, El Corte de Madera,
+  Purisima Creek, Rancho San Antonio...) and NPS/GGNRA land (Phleger Estate,
+  Rancho Corral de Tierra, Marin Headlands) mostly use
+  `boundary=protected_area`/`national_park` instead, sometimes *without*
+  `leisure=nature_reserve` — those were invisible before. Now matches
+  either, added a light olive fill (was outline-only — some preserves, e.g.
+  marsh/wetland reserves, have no forest/grass cover tag to render green
+  from otherwise), and widened the layer's SQL `WHERE` since some polygons
+  (e.g. Golden Gate National Recreation Area itself) have neither
+  `landuse` nor `leisure` set and were being excluded from the query
+  entirely, not just unstyled.
+- **Name + manager labels** (new `styles-otm/public-lands-text.xml` +
+  `public-lands-text` layer): every polygon matched above gets its `name`
+  and, smaller beneath, `operator` (e.g. "Midpeninsula Regional Open Space
+  District").
+- This was "Option A" (outline+fill+label, no data reimport needed since
+  `boundary`/`operator`/`name` were already imported columns) of three
+  options discussed. Two follow-ups not yet done, pick if wanted:
+  - **Option B**: color-code by manager (NPS/GGNRA vs. Midpen vs. state
+    parks vs. county/city) instead of one olive color for everything —
+    doable with the same data via `operator ILIKE` pattern rules, no
+    reimport, but operator string spelling is inconsistent in OSM (e.g. two
+    different capitalizations of "California Department of Fish and
+    Wildlife" showed up in this data) so some rules would need multiple
+    patterns per agency.
+  - **Option C**: import `protect_class`/`designation` tags (not currently
+    columns — needs adding to `osm2pgsql/opentopomap.style` + re-running the
+    import step) for IUCN-style categorization instead of free-text
+    operator matching. More correct, marginal gain over B for this specific
+    region given B already tests out reasonably clean.
+
 ## How to extend this
 
 - **Colors/widths/opacity** → edit the relevant `styles-otm/*.xml` file
