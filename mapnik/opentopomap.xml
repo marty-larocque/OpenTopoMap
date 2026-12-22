@@ -67,6 +67,8 @@
 	<!ENTITY symbols-stations SYSTEM "styles-otm/symbols-stations.xml">
 	<!ENTITY text-natural-areas-lowzoom SYSTEM "styles-otm/text-natural-areas-lowzoom.xml">
 	<!ENTITY text-natural-areas-highzoom SYSTEM "styles-otm/text-natural-areas-highzoom.xml">
+	<!-- CUSTOMIZATION: new. See ../CUSTOMIZATIONS.md -->
+	<!ENTITY public-lands-text SYSTEM "styles-otm/public-lands-text.xml">
     <!ENTITY text-water-lowzoom SYSTEM "styles-otm/text-water-lowzoom.xml">
 	<!ENTITY text-glacier-lowzoom SYSTEM "styles-otm/text-glacier-lowzoom.xml">
 	<!ENTITY text-natural-poly SYSTEM "styles-otm/text-natural-poly.xml">
@@ -151,6 +153,7 @@
 	&symbols-stations;
 	&text-natural-areas-lowzoom;
 	&text-natural-areas-highzoom;
+	&public-lands-text;
     &text-water-lowzoom;
 	&text-glacier-lowzoom;
     &text-natural-poly;
@@ -300,7 +303,11 @@
 	<Layer name="areas">
 		<StyleName>areas</StyleName>
 		<Datasource>
-			<Parameter name="table">(SELECT way,landuse,leisure,way_area FROM planet_osm_polygon WHERE (landuse IS NOT NULL) OR (leisure IS NOT NULL)) AS area </Parameter>
+			<!-- CUSTOMIZATION: added boundary + widened WHERE — polygons tagged
+			     only boundary=protected_area/national_park (no landuse/leisure,
+			     e.g. Golden Gate National Recreation Area itself) were being
+			     excluded entirely. See ../CUSTOMIZATIONS.md -->
+			<Parameter name="table">(SELECT way,landuse,leisure,boundary,way_area FROM planet_osm_polygon WHERE (landuse IS NOT NULL) OR (leisure IS NOT NULL) OR (boundary IN ('protected_area','national_park'))) AS area </Parameter>
 			<Parameter name="dbname">gis</Parameter>
 			&postgis-settings;
 		</Datasource>
@@ -617,6 +624,16 @@
 	 <Datasource>
 	   <Parameter name="table">(SELECT way,name,areatype,way_area,nextregionsize,subregionsize FROM naturalarealabels) AS naturallabels </Parameter>
 	   <Parameter name="dbname">lowzoom</Parameter>
+	   &postgis-settings;
+	 </Datasource>
+	</Layer>
+
+	<!-- CUSTOMIZATION: new layer. See ../CUSTOMIZATIONS.md -->
+	<Layer name="public-lands-text">
+	 <StyleName>public-lands-text</StyleName>
+	 <Datasource>
+	   <Parameter name="table">(SELECT way,name,operator,boundary,leisure,way_area FROM planet_osm_polygon WHERE (leisure = 'nature_reserve' OR boundary IN ('protected_area','national_park')) AND name IS NOT NULL) AS public_lands </Parameter>
+	   <Parameter name="dbname">gis</Parameter>
 	   &postgis-settings;
 	 </Datasource>
 	</Layer>
