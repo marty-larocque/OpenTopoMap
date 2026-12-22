@@ -8,6 +8,31 @@ pointing back here.
 
 Branch: `custom-style` (off `master`, which tracks upstream).
 
+## 2026-10-30 (2) — Rail-substitute bus routes removed
+
+- **The SF Muni bus routes that only substitute for rail service are no
+  longer drawn at all**, lines or labels (new
+  `sql_not_rail_substitute_bus` entity in `inc/entities.xml.inc`, applied
+  to the `WHERE` of both the `bus-routes` and `text-bus-routes` Layer
+  queries in `opentopomap.xml`). Six routes, 15 shapes in the current
+  feed: NBUS (JUDAH BUS), NOWL (OWL JUDAH), KBUS (INGLESIDE BUS), TBUS
+  (THIRD BUS), FBUS (MARKET & WHARVES BUS), LOWL (OWL TARAVAL). Each runs
+  the alignment of a Muni Metro line that `styles-otm/trams.xml` /
+  `passenger-rail.xml` already draws as rail, so the bus line was a
+  second, differently-colored line on top of the rail one carrying no
+  extra information.
+- **Matched by pattern, not enumerated** (`route_short_name ~* '(BUS|OWL)$'`),
+  so a future feed that adds e.g. JBUS/MBUS is covered without another
+  edit. **Scoped to `agency_id = 'SF'`** so an unrelated regional operator
+  with a route literally named "...BUS" is not swept up — verified against
+  the current feed, where the unscoped pattern happens to match these six
+  and nothing else, but that is not guaranteed to hold across refreshes.
+- Shared as one entity rather than repeated in both queries because the
+  line layer and the label layer must agree: filtering only one of them
+  would leave either orphaned labels over no line, or an unlabelled line.
+- Counts after the change: 1254 -> 1239 line shapes, 1097 -> 1082
+  labelled shapes.
+
 ## 2026-10-30 — Bus route number labels
 
 - **New `text-bus-routes` layer/style** (`styles-otm/text-bus-routes.xml`,

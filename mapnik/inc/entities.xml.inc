@@ -79,3 +79,17 @@
      labels in styles-otm/text-bus-routes.xml; the line color itself is
      too light to read as 10px text, even over a white halo. -->
 <!ENTITY color_bus_route_text "#a85400">
+
+<!-- CUSTOMIZATION: SQL predicate shared by the "bus-routes" and
+     "text-bus-routes" Layers in opentopomap.xml, excluding the SF Muni bus
+     routes that exist only to substitute for rail service on a line that is
+     already drawn as rail by styles-otm/trams.xml / passenger-rail.xml.
+     Six routes, 15 shapes in the current feed: NBUS (JUDAH BUS), NOWL (OWL
+     JUDAH), KBUS (INGLESIDE BUS), TBUS (THIRD BUS), FBUS (MARKET & WHARVES
+     BUS) and LOWL (OWL TARAVAL). Drawing them duplicates the rail line
+     underneath with a second, differently-colored line for no added
+     information. Matched by pattern rather than enumerated so a future feed
+     adding e.g. JBUS/MBUS is covered too; scoped to agency_id='SF' so an
+     unrelated operator with a route literally named "...BUS" elsewhere in
+     the region is not caught by it. -->
+<!ENTITY sql_not_rail_substitute_bus "NOT (agency_id = 'SF' AND route_short_name ~* '(BUS|OWL)$')">

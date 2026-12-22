@@ -611,7 +611,7 @@
 	<Layer name="bus-routes">
 		<StyleName>bus-routes</StyleName>
 		<Datasource>
-			<Parameter name="table">(SELECT way, route_id, route_short_name FROM gtfs_bus_routes) AS bus_routes </Parameter>
+			<Parameter name="table">(SELECT way, route_id, route_short_name FROM gtfs_bus_routes WHERE &sql_not_rail_substitute_bus;) AS bus_routes </Parameter>
 			<Parameter name="dbname">gis</Parameter>
 			&postgis-settings;
 		</Datasource>
@@ -845,7 +845,7 @@
 	<Layer name="text-bus-routes">
 		<StyleName>text-bus-routes</StyleName>
 		<Datasource>
-			<Parameter name="table">(SELECT way, route_short_name FROM gtfs_bus_routes WHERE route_short_name IS NOT NULL AND length(route_short_name) BETWEEN 1 AND 4) AS text_bus_routes </Parameter>
+			<Parameter name="table">(SELECT way, route_short_name FROM gtfs_bus_routes WHERE route_short_name IS NOT NULL AND length(route_short_name) BETWEEN 1 AND 4 AND &sql_not_rail_substitute_bus;) AS text_bus_routes </Parameter>
 			<Parameter name="dbname">gis</Parameter>
 			&postgis-settings;
 		</Datasource>
