@@ -66,9 +66,8 @@
 	<!ENTITY text-towns SYSTEM "styles-otm/text-towns.xml">
 	<!ENTITY text-villages SYSTEM "styles-otm/text-villages.xml">
     <!ENTITY symbols-sport SYSTEM "styles-otm/symbols-sport.xml">
-	<!ENTITY symbols-stations SYSTEM "styles-otm/symbols-stations.xml">
-	<!-- CUSTOMIZATION: new. See ../CUSTOMIZATIONS.md -->
-	<!ENTITY station-labels SYSTEM "styles-otm/station-labels.xml">
+	<!-- CUSTOMIZATION: replaces upstream's symbols-stations.xml. See ../CUSTOMIZATIONS.md -->
+	<!ENTITY stations SYSTEM "styles-otm/stations.xml">
 	<!ENTITY text-natural-areas-lowzoom SYSTEM "styles-otm/text-natural-areas-lowzoom.xml">
 	<!ENTITY text-natural-areas-highzoom SYSTEM "styles-otm/text-natural-areas-highzoom.xml">
 	<!-- CUSTOMIZATION: new. See ../CUSTOMIZATIONS.md -->
@@ -155,8 +154,7 @@
 	&text-towns;
 	&text-villages;
     &symbols-sport;
-	&symbols-stations;
-	&station-labels;
+	&stations;
 	&text-natural-areas-lowzoom;
 	&text-natural-areas-highzoom;
 	&public-lands-text;
@@ -443,7 +441,13 @@
 	<Layer name="passenger-rail">
 		<StyleName>passenger-rail</StyleName>
 		<Datasource>
-			<Parameter name="table">(SELECT geom AS way, routes, electrified, tunnel FROM route_ways WHERE routes ~ 'train|subway|light_rail|tram') AS passenger_rail </Parameter>
+			<!-- NOTE: keep the column named "geom" (route_ways' real column
+			     name), not aliased to "way" like everywhere else in this
+			     file — mapnik's postgis plugin auto-detects the geometry
+			     column by looking up the source table in PostGIS'
+			     geometry_columns catalog, which doesn't know about our
+			     alias, not by parsing the SELECT list. -->
+			<Parameter name="table">(SELECT geom, routes, electrified, tunnel FROM route_ways WHERE routes ~ 'train|subway|light_rail|tram') AS passenger_rail </Parameter>
 			<Parameter name="dbname">gis</Parameter>
 			&postgis-settings;
 		</Datasource>
@@ -733,11 +737,11 @@
 		</Datasource>
 	</Layer>-->
 
-	<!-- CUSTOMIZATION: railway-points and symbols-stations moved here (were
-	     just after "roads", up near line ~420) so station icons/markers are
-	     never covered by bridges/road structures drawn afterward — same
-	     "draw order = Layer element order in the document" issue as the
-	     railways-vs-roads fix. See ../CUSTOMIZATIONS.md -->
+	<!-- CUSTOMIZATION: railway-points moved here (was just after "roads", up
+	     near line ~420) so the level-crossing icon is never covered by
+	     bridges/road structures drawn afterward — same "draw order = Layer
+	     element order in the document" issue as the railways-vs-roads fix.
+	     See ../CUSTOMIZATIONS.md -->
 	<Layer name="railway-points" clear-label-cache="on">
 		<StyleName>railway-points</StyleName>
 		<Datasource>
@@ -747,25 +751,21 @@
 		</Datasource>
 	</Layer>
 
-	<Layer name="symbols-stations">
-		<StyleName>symbols-stations</StyleName>
+	<!-- CUSTOMIZATION: new layer, replaces upstream's separate
+	     railway-points/symbols-stations marker+label drawing, drawn last of
+	     all so it's never hidden. Clusters station points by name within
+	     400m (a transfer station like Millbrae is a separate BART point and
+	     Caltrain point in the source data) and draws exactly one marker +
+	     one label per real-world station regardless of how many agencies
+	     have a point there. "mode" classifies each point (bart/light_rail/
+	     mainline) from its own tags; a cluster's n_modes = count(DISTINCT
+	     mode) is how stations.xml decides which are transfer stations
+	     (n_modes > 1) — systematic, not a hardcoded station list. See
+	     ../CUSTOMIZATIONS.md -->
+	<Layer name="stations" clear-label-cache="on">
+		<StyleName>stations</StyleName>
 		<Datasource>
-			<Parameter name="table">(SELECT way,name,railway,train,subway,station,direction,network FROM planet_osm_point WHERE (railway='station' OR railway='halt') AND ((direction IS NULL) OR direction SIMILAR TO '[0-9]+')) AS names</Parameter>
-			<Parameter name="dbname">gis</Parameter>
-			&postgis-settings;
-		</Datasource>
-	</Layer>
-
-	<!-- CUSTOMIZATION: new layer, drawn last of all so labels are never
-	     hidden. Deduplicates station labels by name, clustering same-named
-	     points within 400m of each other (a transfer station like Millbrae
-	     is a separate BART point and Caltrain point in the source data) so
-	     a station served by multiple agencies gets exactly one label
-	     instead of one per agency's point. See ../CUSTOMIZATIONS.md -->
-	<Layer name="station-labels" clear-label-cache="on">
-		<StyleName>station-labels</StyleName>
-		<Datasource>
-			<Parameter name="table">(SELECT name, ST_Centroid(ST_Collect(way)) AS way, count(*) AS n_modes FROM (SELECT name, way, ST_ClusterDBSCAN(way, eps := 400, minpoints := 1) OVER (PARTITION BY name) AS cluster_id FROM planet_osm_point WHERE (railway = 'station' OR railway = 'halt') AND name IS NOT NULL AND (network IS NULL OR network != 'SFO AirTrain')) sub GROUP BY name, cluster_id) AS station_labels</Parameter>
+			<Parameter name="table">(SELECT name, ST_Centroid(ST_Collect(way)) AS way, count(DISTINCT mode) AS n_modes, max(CASE WHEN mode != 'light_rail' THEN 1 ELSE 0 END) AS has_heavy FROM (SELECT name, way, CASE WHEN subway = 'yes' or station = 'subway' THEN 'bart' WHEN station = 'light_rail' THEN 'light_rail' ELSE 'mainline' END AS mode, ST_ClusterDBSCAN(way, eps := 400, minpoints := 1) OVER (PARTITION BY name) AS cluster_id FROM planet_osm_point WHERE (railway = 'station' OR railway = 'halt') AND name IS NOT NULL AND (network IS NULL OR network != 'SFO AirTrain')) sub GROUP BY name, cluster_id) AS stations</Parameter>
 			<Parameter name="dbname">gis</Parameter>
 			&postgis-settings;
 		</Datasource>

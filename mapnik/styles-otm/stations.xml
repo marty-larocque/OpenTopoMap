@@ -1,0 +1,90 @@
+<!-- CUSTOMIZATION: new file, replaces railway-points.xml/symbols-stations.xml's
+     station icon+label rules (level_crossing in railway-points.xml is
+     untouched). Two things this fixes, both from the same root cause: those
+     two files each drew their own marker AND label per raw OSM point, so a
+     transfer station (e.g. Millbrae: separate BART and Caltrain points a
+     few meters apart) got 2-3 overlapping dots and duplicate labels, and
+     the dots had upstream's tiny white-square/rect/subway-logo icon drawn
+     on top of our red circle.
+
+     Fix, in one query (see the Layer in ../opentopomap.xml): cluster
+     station points by name within 400m of each other (ST_ClusterDBSCAN,
+     partitioned by name) and draw exactly one marker + one label per
+     cluster, at its centroid (== the original point for non-clustered,
+     single-point stations, so this changes nothing for the common case).
+
+     "Is a station a transfer station" is answered the same systematic way:
+     classify each point's mode from its tags (subway=yes/station=subway ->
+     bart; station=light_rail -> light_rail; else -> mainline, e.g.
+     Caltrain/Amtrak/ACE), then a cluster is a transfer station exactly when
+     it contains more than one distinct mode (n_modes > 1) — this is what
+     sizes the marker up below, not a hardcoded station list. Note "bart"
+     and "mainline" are both cartographically "heavy rail" (sized the same,
+     per an earlier ask to size Caltrain like BART) but are still counted as
+     *different* modes for transfer-detection, since Millbrae/etc. are
+     real transfers between two different agencies despite both being
+     heavy rail.
+
+     No more PointSymbolizer icon files at all — MarkersSymbolizer circles
+     only. See ../../../CUSTOMIZATIONS.md -->
+<Style name="stations">
+	<Rule>
+		&maxscale_zoom12;
+		&minscale_zoom13;
+		<Filter>[n_modes] &gt; 1</Filter>
+		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1.5" width="16" height="16" allow-overlap="true" />
+	</Rule>
+	<Rule>
+		&maxscale_zoom12;
+		&minscale_zoom13;
+		<Filter>[n_modes] &lt;= 1 and [has_heavy] = 1</Filter>
+		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1.2" width="12" height="12" allow-overlap="true" />
+	</Rule>
+	<Rule>
+		&maxscale_zoom12;
+		&minscale_zoom13;
+		<Filter>[n_modes] &lt;= 1 and [has_heavy] = 0</Filter>
+		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1" width="10" height="10" allow-overlap="true" />
+	</Rule>
+
+	<Rule>
+		&maxscale_zoom14;
+		&minscale_zoom14;
+		<Filter>[n_modes] &gt; 1</Filter>
+		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1.5" width="20" height="20" allow-overlap="true" />
+	</Rule>
+	<Rule>
+		&maxscale_zoom14;
+		&minscale_zoom14;
+		<Filter>[n_modes] &lt;= 1 and [has_heavy] = 1</Filter>
+		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1.2" width="16" height="16" allow-overlap="true" />
+	</Rule>
+	<Rule>
+		&maxscale_zoom14;
+		&minscale_zoom14;
+		<Filter>[n_modes] &lt;= 1 and [has_heavy] = 0</Filter>
+		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1" width="12" height="12" allow-overlap="true" />
+	</Rule>
+
+	<Rule>
+		&maxscale_zoom15;
+		&minscale_zoom17;
+		<Filter>[n_modes] &gt; 1</Filter>
+		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="2" width="28" height="28" allow-overlap="true" />
+		<TextSymbolizer fontset-name="sans-oblique" size="13" fill="black" halo-radius="2" halo-fill="rgba(255,255,255,0.9)" placement="point" allow-overlap="true" dy="14" wrap-width="100">[name]</TextSymbolizer>
+	</Rule>
+	<Rule>
+		&maxscale_zoom15;
+		&minscale_zoom17;
+		<Filter>[n_modes] &lt;= 1 and [has_heavy] = 1</Filter>
+		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1.5" width="22" height="22" allow-overlap="true" />
+		<TextSymbolizer fontset-name="sans-oblique" size="12" fill="black" halo-radius="2" halo-fill="rgba(255,255,255,0.9)" placement="point" allow-overlap="true" dy="12" wrap-width="100">[name]</TextSymbolizer>
+	</Rule>
+	<Rule>
+		&maxscale_zoom15;
+		&minscale_zoom17;
+		<Filter>[n_modes] &lt;= 1 and [has_heavy] = 0</Filter>
+		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1.2" width="16" height="16" allow-overlap="true" />
+		<TextSymbolizer fontset-name="sans-oblique" size="12" fill="black" halo-radius="2" halo-fill="rgba(255,255,255,0.9)" placement="point" allow-overlap="true" dy="10" wrap-width="100">[name]</TextSymbolizer>
+	</Rule>
+</Style>
