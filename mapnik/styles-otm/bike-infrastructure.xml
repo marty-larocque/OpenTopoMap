@@ -3,15 +3,17 @@
      named/signed route (see bike-routes.xml for that, a completely
      different kind of OSM data: relations, not way tags — see
      ../../../CUSTOMIZATIONS.md for the full explanation of the
-     distinction). "dedicated" = physically separated from motor traffic
-     (highway=cycleway, cycleway(:left/:right/:both)=track, or a path/
-     footway/bridleway with bicycle=designated). "shared" = cyclists mix
-     with motor traffic, just a painted lane or permission
-     (cycleway(:left/:right/:both)=lane/shared_lane, or bicycle=yes/
-     designated on an ordinary road with no separate cycleway tag). Both
-     solid (was dashed teal for "shared" — a solid/dashed distinction reads
-     as "certain vs. uncertain", not useful here; color alone carries the
-     dedicated/shared distinction).
+     distinction). "dedicated" = has its own dedicated space, whether or
+     not physically separated (highway=cycleway, cycleway(:left/:right/
+     :both)=track *or* =lane, or a path/footway/bridleway with
+     bicycle=designated — a painted bike lane still counts, it's not
+     shared road space even though there's no physical barrier). "shared"
+     = no dedicated space at all: a sharrow (cycleway(:left/:right/
+     :both)=shared_lane) or bare legal permission with no markings
+     (bicycle=yes/designated on an ordinary road with no cycleway tag).
+     Both solid (was dashed teal for "shared" — a solid/dashed distinction
+     reads as "certain vs. uncertain", not useful here; color alone
+     carries the dedicated/shared distinction).
 
      No lateral offset — tried offsetting this + bus-routes.xml in
      opposite directions so a "shared"-class way and a same-road bus route

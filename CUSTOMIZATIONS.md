@@ -8,6 +8,45 @@ pointing back here.
 
 Branch: `custom-style` (off `master`, which tracks upstream).
 
+## 2026-09-03 (3) — cycleway=lane reclassified as dedicated, legend cleanup
+
+- **`cycleway(:left/:right/:both)=lane` moved from "shared" to "dedicated"**
+  (`opentopomap.xml`'s `bike-infrastructure` Layer SQL, `osm2pgsql/routes.lua`'s
+  comment): per an explicit ask — a painted bike lane is still dedicated
+  space for cyclists even without a physical barrier, so it should read
+  the same (dark green) as a physically-separated cycle track, not the
+  same as a bare sharrow. "shared" (light green) is now only
+  `cycleway(:left/:right/:both)='shared_lane'` (an actual sharrow) or
+  `bicycle IN ('designated','yes')` with no cycleway tag at all (legal
+  permission, no markings). `has_bike_infra()` in `routes.lua` didn't need
+  a logic change — it only ever needed "any bike-infra tag at all" to
+  decide whether to suppress a way's route-relation membership, not which
+  side of the dedicated/shared line it falls on — just a comment update.
+  Verified: the Golden Gate Bridge's `cycleway=lane` sidewalk now renders
+  dark green (was light green).
+- **Legend content pass** (`scripts/09_add_legend.py`): title-cased every
+  label; dropped the Water/Forest/Building rows (too generic to be worth
+  a legend entry — this fork's changes are about transit/bike/land, not
+  about how landcover renders); removed all parenthetical asides
+  ("(BART/Caltrain/Muni)", "(GTFS)"); renamed "Named/signed bike route" →
+  "Signed Bike Route" and gave it a dotted (not solid) swatch, matching
+  its actual dashed rendering more closely than a plain line did; renamed
+  the three "Public land — X" rows to "Federal Land"/"Regional Land"/
+  "Local Land"; changed their swatches from a flat fully-saturated block
+  to an outline in the full color plus a light tint fill of the same
+  color (a new `blend_with_white()` helper), matching how they actually
+  render (a border at full stroke-opacity plus a low fill-opacity wash —
+  see `areas.xml`/`public-lands-border.xml` — rather than a solid block);
+  added the contour interval to that row's label ("Contour Line — 10
+  Meter Interval", from `scripts/06_generate_contours.sh`'s `gdal_contour
+  -i 10`).
+- Reminder for next time a `scripts/*.py` file changes: `scripts/` is
+  `COPY`'d into the image at *build* time (`Dockerfile`), unlike
+  `OpenTopoMap/` which is bind-mounted — a plain `./run.sh` after editing
+  a pipeline script silently runs the *old* copy baked into the image.
+  Needs `REBUILD=1`. Cost about 10 minutes of confusion this round (the
+  legend re-rendered with zero changes visible after a script edit).
+
 ## 2026-09-03 (2) — Power lines removed, full bus/bike z-order pass, white road labels, legend
 
 - **Power lines removed too** (`opentopomap.xml`): the previous round only

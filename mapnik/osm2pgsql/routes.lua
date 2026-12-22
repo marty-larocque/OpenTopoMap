@@ -53,8 +53,12 @@ local RELEVANT_ROUTES = {
 local RAIL_ROUTES = { train = true, subway = true, light_rail = true, tram = true }
 local RAIL_WAY_TAGS = { rail = true, preserved = true, subway = true, light_rail = true, tram = true }
 
--- Mirrors the dedicated/shared classification in
--- ../styles-otm/bike-infrastructure.xml's Layer SQL (opentopomap.xml). A
+-- Mirrors the *union* of the dedicated+shared classification in
+-- ../styles-otm/bike-infrastructure.xml's Layer SQL (opentopomap.xml) —
+-- this only needs "does this way have any bike-infrastructure tag at
+-- all", not which of the two classes it falls into, so it doesn't need to
+-- change if that dedicated/shared boundary does (e.g. cycleway=lane
+-- moving from "shared" to "dedicated"). A
 -- route=bicycle relation just says "this way is part of route X" — it
 -- doesn't mean the way itself has no bike facility. Where the way tags
 -- *also* say it does, drawing the named-route line on top would just be a
