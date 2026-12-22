@@ -1,0 +1,19 @@
+<!-- CUSTOMIZATION: new file. One label per station name, deduplicated across
+     modes (a transfer station like Millbrae, served by both BART and
+     Caltrain, is two separate points a few meters apart in the data — this
+     is the systematic fix for that: the Layer SQL clusters points by name
+     with ST_ClusterDBSCAN within 400m of each other, so any real-world
+     transfer station collapses to one label regardless of how many agencies
+     have a point there, without hardcoding station names). Drawn as the
+     very last layer in the document (after bridges, roads, and every other
+     label) so station labels are never hidden underneath anything — this
+     is also why the icon-drawing layers (railway-points.xml,
+     symbols-stations.xml) had their own embedded [name] labels removed and
+     moved to just this one layer. See ../../../CUSTOMIZATIONS.md -->
+<Style name="station-labels">
+	<Rule>
+		&maxscale_zoom15;
+		&minscale_zoom17;
+		<TextSymbolizer fontset-name="sans-oblique" size="12" fill="black" halo-radius="2" halo-fill="rgba(255,255,255,0.9)" placement="point" allow-overlap="true" dy="12" wrap-width="100">[name]</TextSymbolizer>
+	</Rule>
+</Style>

@@ -1,6 +1,9 @@
-<!-- CUSTOMIZATION: BART (subway) stations get the same bold red marker + a
-     name label, which upstream didn't draw at all for subway stations here
-     (only the tiny generic icon). See ../../../CUSTOMIZATIONS.md -->
+<!-- CUSTOMIZATION: BART (subway) stations get the same bold red marker,
+     which upstream didn't draw at all for subway stations here (only the
+     tiny generic icon). Name labels moved out to station-labels.xml (one
+     deduplicated label per station name/cluster, drawn as the very last
+     layer so it's never hidden under a bridge/road — see
+     ../../../CUSTOMIZATIONS.md) instead of duplicating here. -->
 <Style name="railway-points">
 	<Rule>
 		&maxscale_zoom14;
@@ -22,6 +25,5 @@
 		<Filter>[railway] = 'station' and ([subway] = 'yes' or [station] = 'subway')</Filter>
 		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="2" width="26" height="26" allow-overlap="true" />
 		<PointSymbolizer file="symbols-otm/station_subway.png" transform="scale(1.6)" />
-		<TextSymbolizer fontset-name="sans-oblique" size="12" fill="black" halo-radius="2" halo-fill="rgba(255,255,255,0.9)" placement="point" allow-overlap="true" dy="12" wrap-width="100">[name]</TextSymbolizer>
 	</Rule>
 </Style>

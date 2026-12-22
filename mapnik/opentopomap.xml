@@ -65,6 +65,8 @@
 	<!ENTITY text-villages SYSTEM "styles-otm/text-villages.xml">
     <!ENTITY symbols-sport SYSTEM "styles-otm/symbols-sport.xml">
 	<!ENTITY symbols-stations SYSTEM "styles-otm/symbols-stations.xml">
+	<!-- CUSTOMIZATION: new. See ../CUSTOMIZATIONS.md -->
+	<!ENTITY station-labels SYSTEM "styles-otm/station-labels.xml">
 	<!ENTITY text-natural-areas-lowzoom SYSTEM "styles-otm/text-natural-areas-lowzoom.xml">
 	<!ENTITY text-natural-areas-highzoom SYSTEM "styles-otm/text-natural-areas-highzoom.xml">
 	<!-- CUSTOMIZATION: new. See ../CUSTOMIZATIONS.md -->
@@ -151,6 +153,7 @@
 	&text-villages;
     &symbols-sport;
 	&symbols-stations;
+	&station-labels;
 	&text-natural-areas-lowzoom;
 	&text-natural-areas-highzoom;
 	&public-lands-text;
@@ -431,16 +434,6 @@
 		</Datasource>
 	</Layer>
 
-	<Layer name="railway-points" clear-label-cache="on">
-		<StyleName>railway-points</StyleName>
-		<Datasource>
-			<!-- CUSTOMIZATION: added "name" (was missing, needed for the BART
-			     station label added in railway-points.xml). See ../CUSTOMIZATIONS.md -->
-			<Parameter name="table">(SELECT way,railway,station,subway,name FROM planet_osm_point WHERE (railway IS NOT NULL) OR (station IS NOT NULL) OR (subway IS NOT NULL)) AS symbols </Parameter>
-			<Parameter name="dbname">gis</Parameter>
-			&postgis-settings;
-		</Datasource>
-	</Layer>
 	
 	<Layer name="ferry-routes">
 		<StyleName>ferry-routes</StyleName>
@@ -573,17 +566,6 @@
 		</Datasource>
 	</Layer>
 
-    <Layer name="symbols-stations">
-		<StyleName>symbols-stations</StyleName>
-		<Datasource>
-			<!-- CUSTOMIZATION: added "network" (needed to exclude SFO AirTrain
-			     stops, tagged station=light_rail same as real Muni/VTA).
-			     See ../CUSTOMIZATIONS.md -->
-			<Parameter name="table">(SELECT way,name,railway,train,subway,station,direction,network FROM planet_osm_point WHERE (railway='station' OR railway='halt') AND ((direction IS NULL) OR direction SIMILAR TO '[0-9]+')) AS names</Parameter>
-			<Parameter name="dbname">gis</Parameter>
-			&postgis-settings;
-		</Datasource>
-	</Layer>
 
 	<Layer name="symbols-peaks">
 		<StyleName>symbols-peaks</StyleName>
@@ -736,8 +718,45 @@
 			&postgis-settings;
 		</Datasource>
 	</Layer>-->
-	
-	
+
+	<!-- CUSTOMIZATION: railway-points and symbols-stations moved here (were
+	     just after "roads", up near line ~420) so station icons/markers are
+	     never covered by bridges/road structures drawn afterward — same
+	     "draw order = Layer element order in the document" issue as the
+	     railways-vs-roads fix. See ../CUSTOMIZATIONS.md -->
+	<Layer name="railway-points" clear-label-cache="on">
+		<StyleName>railway-points</StyleName>
+		<Datasource>
+			<Parameter name="table">(SELECT way,railway,station,subway,name FROM planet_osm_point WHERE (railway IS NOT NULL) OR (station IS NOT NULL) OR (subway IS NOT NULL)) AS symbols </Parameter>
+			<Parameter name="dbname">gis</Parameter>
+			&postgis-settings;
+		</Datasource>
+	</Layer>
+
+	<Layer name="symbols-stations">
+		<StyleName>symbols-stations</StyleName>
+		<Datasource>
+			<Parameter name="table">(SELECT way,name,railway,train,subway,station,direction,network FROM planet_osm_point WHERE (railway='station' OR railway='halt') AND ((direction IS NULL) OR direction SIMILAR TO '[0-9]+')) AS names</Parameter>
+			<Parameter name="dbname">gis</Parameter>
+			&postgis-settings;
+		</Datasource>
+	</Layer>
+
+	<!-- CUSTOMIZATION: new layer, drawn last of all so labels are never
+	     hidden. Deduplicates station labels by name, clustering same-named
+	     points within 400m of each other (a transfer station like Millbrae
+	     is a separate BART point and Caltrain point in the source data) so
+	     a station served by multiple agencies gets exactly one label
+	     instead of one per agency's point. See ../CUSTOMIZATIONS.md -->
+	<Layer name="station-labels" clear-label-cache="on">
+		<StyleName>station-labels</StyleName>
+		<Datasource>
+			<Parameter name="table">(SELECT name, ST_Centroid(ST_Collect(way)) AS way, count(*) AS n_modes FROM (SELECT name, way, ST_ClusterDBSCAN(way, eps := 400, minpoints := 1) OVER (PARTITION BY name) AS cluster_id FROM planet_osm_point WHERE (railway = 'station' OR railway = 'halt') AND name IS NOT NULL AND (network IS NULL OR network != 'SFO AirTrain')) sub GROUP BY name, cluster_id) AS station_labels</Parameter>
+			<Parameter name="dbname">gis</Parameter>
+			&postgis-settings;
+		</Datasource>
+	</Layer>
+
 </Map>
 
 <!--

@@ -7,7 +7,10 @@
        so it was previously rendering as a generic light-rail stop) is
        excluded entirely — internal airport people-mover stops, not transit
        relevant to a hiking/city map.
-     See ../../../CUSTOMIZATIONS.md -->
+     Name labels moved out to station-labels.xml (one deduplicated label per
+     station name/cluster, e.g. one "Millbrae" instead of a separate BART
+     and Caltrain label, drawn as the very last layer so it's never hidden
+     under a bridge/road). See ../../../CUSTOMIZATIONS.md -->
 <Style name="symbols-stations">
 
 <!-- Caltrain (heavy rail), no rotation -->
@@ -31,7 +34,6 @@
 		<Filter>[direction]=null and [railway] = 'station' and [station] = null and not ([subway] = 'yes')</Filter>
 		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="2" width="26" height="26" allow-overlap="true" />
 		<PointSymbolizer file="symbols-otm/station_square.svg" allow-overlap="true" transform="scale(1.6)" />
-		<TextSymbolizer fontset-name="sans-oblique" size="12" fill="black" halo-radius="2" halo-fill="rgba(255,255,255,0.9)" placement="point" allow-overlap="true" dy="10" wrap-width="100">[name]</TextSymbolizer>
 	</Rule>
 
 <!-- Caltrain, with rotation (rect icon) -->
@@ -69,7 +71,6 @@
 		<Filter>[direction]!=null and [railway] = 'station' and [station] = null and not ([subway] = 'yes')</Filter>
 		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="2" width="28" height="28" allow-overlap="true" />
 		<PointSymbolizer file="symbols-otm/station_rect.svg" allow-overlap="true" transform="rotate([direction]) scale(1.8)"/>
-		<TextSymbolizer fontset-name="sans-oblique" size="12" fill="black" halo-radius="2" halo-fill="rgba(255,255,255,0.9)" placement="point" allow-overlap="true" dy="12" wrap-width="100">[name]</TextSymbolizer>
 	</Rule>
 
 <!-- Muni Metro / VTA light rail (excludes SFO AirTrain, which is also
@@ -94,7 +95,6 @@
 		<Filter>[direction]=null and [railway] = 'station' and [station] = 'light_rail' and [network] != 'SFO AirTrain'</Filter>
 		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1.5" width="18" height="18" allow-overlap="true" />
 		<PointSymbolizer file="symbols-otm/station_square.svg" allow-overlap="true" transform="scale(1.4)" />
-		<TextSymbolizer fontset-name="sans-oblique" size="12" fill="black" halo-radius="2" halo-fill="rgba(255,255,255,0.9)" placement="point" allow-overlap="true" dy="8" wrap-width="100">[name]</TextSymbolizer>
 	</Rule>
 
 <!-- Muni Metro / VTA light rail, with rotation -->
@@ -132,7 +132,6 @@
 		<Filter>[direction]!=null and [railway] = 'station' and [station] = 'light_rail' and [network] != 'SFO AirTrain'</Filter>
 		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1.5" width="20" height="20" allow-overlap="true" />
 		<PointSymbolizer file="symbols-otm/station_rect.svg" allow-overlap="true"  transform="rotate([direction]) scale(1.7)"/>
-		<TextSymbolizer fontset-name="sans-oblique" size="12" fill="black" halo-radius="2" halo-fill="rgba(255,255,255,0.9)" placement="point" allow-overlap="true" dy="10" wrap-width="100">[name]</TextSymbolizer>
 	</Rule>
 
 <!-- railway=halt (minor stops, any mode) — unchanged small treatment -->
@@ -149,7 +148,6 @@
 		<Filter>[direction]=null and [railway] = 'halt' and not ([subway] = 'yes' or [station] = 'subway')</Filter>
 		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1.5" width="18" height="18" allow-overlap="true" />
 		<PointSymbolizer file="symbols-otm/station_square.svg" allow-overlap="true" transform="scale(1.4)" />
-		<TextSymbolizer fontset-name="sans-oblique" size="12" fill="black" halo-radius="2" halo-fill="rgba(255,255,255,0.9)" placement="point" allow-overlap="true" dy="8" wrap-width="100">[name]</TextSymbolizer>
 	</Rule>
 
 	<Rule>
@@ -179,7 +177,6 @@
 		<Filter>[direction]!=null and [railway] = 'halt' and not ([subway] = 'yes' or [station] = 'subway')</Filter>
 		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1.2" width="14" height="14" allow-overlap="true" />
 		<PointSymbolizer file="symbols-otm/station_rect.svg" allow-overlap="true"  transform="rotate([direction]) scale(1.3)"/>
-		<TextSymbolizer fontset-name="sans-oblique" size="12" fill="black" halo-radius="2" halo-fill="rgba(255,255,255,0.9)" placement="point" allow-overlap="true" dy="10" wrap-width="100">[name]</TextSymbolizer>
 	</Rule>
 
 </Style>
