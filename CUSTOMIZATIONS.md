@@ -8,6 +8,77 @@ pointing back here.
 
 Branch: `custom-style` (off `master`, which tracks upstream).
 
+## 2026-09-02 — Bike/bus routes, label z-order, and a new data source (GTFS)
+
+- **Label z-order fixed**: `station-labels`/`stations` layer moved to the
+  very end of `opentopomap.xml` (already was for one round, but bridges/
+  roads were still drawing after it before this — see git log). Station
+  labels/markers at SFO and Colma were being covered by highway bridge
+  structures drawn later in the document.
+- **Passenger-rail filtering now authoritative** (`osm2pgsql/routes.lua`,
+  new): switched the "is this red" decision from guessing off
+  `railway=*`/`service=*` tags to actual OSM `type=route` relation
+  membership, via a new osm2pgsql *flex*-backend pass (the "newer backend")
+  run alongside the existing classic-backend import. A way is only in a
+  `route=train/subway/light_rail/tram` relation if trains actually run
+  there in revenue service — this is what excludes yard tracks, tail/
+  turnback tracks past a terminus, and freight-only sidings, all of which
+  the old service-tag heuristic missed when they had no `service` tag at
+  all (reported at: BART north of Balboa Park, past Sunnydale/Chinatown-
+  Rose Pak termini, freight near North Fair Oaks). Verified via SQL: 722
+  passenger-route subway ways vs. 1229 total subway-tagged ways in the full
+  dataset, and specific no-service-tag ways confirmed excluded.
+  Cable cars are excluded from the red styling specifically (not via
+  `electrified=no` alone, which also matches legitimate diesel trains —
+  Amtrak, ACE, SMART, Niles Canyon — but via `routes='tram' AND
+  electrified='no'`, scoped to just the tram case).
+- **Stations consolidated** (`stations.xml`, replaces
+  `symbols-stations.xml`): removed the white-square/rect/subway-logo
+  `PointSymbolizer` icons entirely (circles only), and merged marker +
+  label drawing into one clustered query (`ST_ClusterDBSCAN` by name within
+  400m) so a transfer station (e.g. Millbrae: separate BART and Caltrain
+  points a few meters apart) gets exactly one dot and one label instead of
+  one per agency's point. Transfer-station detection is systematic, not a
+  hardcoded list: classify each point's mode (bart/light_rail/mainline)
+  from its own tags, a cluster is a transfer station when it contains more
+  than one distinct mode — this correctly flags Millbrae even though BART
+  and Caltrain are both "heavy rail" sized the same.
+- **Bike infrastructure vs. bike routes — two different kinds of OSM data**,
+  rendered as two independent layers (see the reply to "explain the
+  categorization" for the full breakdown):
+  - `bike-infrastructure.xml` (new): way-level tags on the classic-backend
+    gis db — `highway=cycleway`/`cycleway(:left/:right/:both)=track` etc. =
+    "dedicated" (solid blue); `cycleway=lane/shared_lane`,
+    `bicycle=yes/designated` on an ordinary road = "shared" (dashed teal).
+    Added `cycleway`/`cycleway:left`/`:right`/`:both` as new osm2pgsql
+    columns. Verified: 14073 dedicated, 59346 shared ways in this data.
+  - `bike-routes.xml` (new): named/signed `route=bicycle` *relations*, from
+    `route_ways` (the same flex pass as passenger rail — extended to also
+    process bicycle routes). A route relation only records "this street is
+    part of route X"; the street itself might carry no bike tag at all, so
+    this genuinely can't come from way tags. Purple dashed.
+- **Bus routes from GTFS, not OSM** (`bus-routes.xml`, new): OSM's own
+  `route=bus` relations exist but are inconsistently maintained compared to
+  agencies' actual schedule data, so this pulls the 511.org regional GTFS
+  feed instead (all Bay Area operators in one feed, needs a free API token
+  from 511.org/open-data/token, passed as `GTFS_511_TOKEN` — never
+  committed to a file in this repo, see `scripts/08_import_gtfs.sh` and
+  `run.sh`). `scripts/gtfs_to_geojson.py` converts `routes.txt`/
+  `trips.txt`/`shapes.txt` into one GeoJSON LineString per (route, shape),
+  filtered to bbox, bus only (`route_type=3`); imported via `ogr2ogr` into
+  its own `gtfs_bus_routes` table (not through osm2pgsql at all — this
+  isn't OSM data). One flat low-opacity orange, so corridors with several
+  overlapping routes read as visually busier even before real frequency
+  data (a later step: compute trips/hour from `stop_times.txt`).
+- Two Mapnik/PostGIS quirks worth remembering: (1) a `<Parameter
+  name="table">` SQL string can't end in its own trailing `WHERE` after the
+  closing paren — mapnik's postgis plugin appends its own bbox `WHERE way
+  && ...` directly onto whatever string it's given, so a filter on a
+  computed column needs an extra level of subquery nesting; (2) XML (and
+  therefore every style file here) disallows `--` inside comments, unlike
+  a lot of prose/code-comment conventions — use an em dash instead. Hit
+  both multiple times this round.
+
 ## 2026-09-02 — Transit visibility, road colors, building transparency
 
 - **Rail bold red** (`inc/entities.xml.inc` new `&color_rail;` entity,
