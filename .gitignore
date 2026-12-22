@@ -1,1 +1,7 @@
 mapnik/tools/saddledirection
+
+# Bay Area render pipeline: generated/downloaded data (see run.sh).
+data/
+output/
+mapnik/data/
+mapnik/dem/
