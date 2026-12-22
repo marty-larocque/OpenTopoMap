@@ -1,38 +1,36 @@
+<!-- CUSTOMIZATION: bold red (&color_rail;) underlay added under the existing
+     black tie-mark pattern for passenger rail (mainline/rail, subway, light_rail;
+     trams.xml has the equivalent for railway=tram). Service tracks (yard/spur/
+     siding), narrow_gauge/funicular, and disused rail are left as upstream.
+     Also added a subway+tunnel rule, which upstream didn't have at all (BART
+     tunnel segments would have rendered as nothing). See ../../../CUSTOMIZATIONS.md -->
 <Style name="railways">
-<!--	<Rule>
-		&maxscale_zoom8;
-		&minscale_zoom8;
-		<Filter>([railway] = 'rail') and ([service] != 'yard' and [service] != 'spur')</Filter>
-		<LineSymbolizer stroke="black" stroke-width="1" stroke-opacity="0.9" />
-	</Rule>
-	<Rule>
-		&maxscale_zoom9;
-		&minscale_zoom11;
-		<Filter>([railway] = 'rail') and ([tunnel] != 'yes') and ([service] != 'yard' and [service] != 'spur')</Filter>
-		<LineSymbolizer stroke="black" stroke-width="1.5" stroke-opacity="0.9" />
-	</Rule>-->
 	<Rule>
 		&maxscale_zoom12;
 		&minscale_zoom12;
 		<Filter>([railway] = 'rail' or [railway] = 'preserved') and ([tunnel] != 'yes') and not ([service] = 'yard' or [service] = 'spur' or [service] = 'siding')</Filter>
+		<LineSymbolizer stroke="&color_rail;" stroke-width="3" stroke-opacity="0.9" />
 		<LinePatternSymbolizer file="symbols-otm/rail_small.png"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom13;
 		&minscale_zoom13;
 		<Filter>([railway] = 'rail' or [railway] = 'preserved') and ([tunnel] != 'yes') and not ([service] = 'yard' or [service] = 'spur' or [service] = 'siding')</Filter>
+		<LineSymbolizer stroke="&color_rail;" stroke-width="4" stroke-opacity="0.9" />
 		<LinePatternSymbolizer file="symbols-otm/rail_z13.png"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom14;
 		<Filter>([railway] = 'rail' or [railway] = 'preserved') and ([tunnel] != 'yes') and not ([service] = 'yard' or [service] = 'spur' or [service] = 'siding')</Filter>
+		<LineSymbolizer stroke="&color_rail;" stroke-width="5" stroke-opacity="0.9" />
 		<LinePatternSymbolizer file="symbols-otm/rail_z14.png"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom15;
 		&minscale_zoom17;
 		<Filter>([railway] = 'rail' or [railway] = 'preserved') and ([tunnel] != 'yes') and not ([service] = 'yard' or [service] = 'spur' or [service] = 'siding')</Filter>
+		<LineSymbolizer stroke="&color_rail;" stroke-width="6" stroke-opacity="0.9" />
 		<LinePatternSymbolizer file="symbols-otm/rail_z15.png"/>
 	</Rule>
 
@@ -63,39 +61,35 @@
 	</Rule>
 
 
-
-<!--
-	<Rule>
-		&maxscale_zoom9;
-		&minscale_zoom11;
-		<Filter>([railway] = 'rail') and ([tunnel] = 'yes')</Filter>
-		<LineSymbolizer stroke="black" stroke-width="1.5" stroke-opacity="0.5" stroke-dasharray="4,4" />
-	</Rule>-->
 	<Rule>
 		&maxscale_zoom12;
 		&minscale_zoom12;
 		<Filter>([railway] = 'rail' or [railway] = 'preserved') and ([tunnel] = 'yes') </Filter>
+		<LineSymbolizer stroke="&color_rail;" stroke-width="3" stroke-opacity="0.6" />
 		<LinePatternSymbolizer file="symbols-otm/rail_small_tunnel.png"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom13;
 		&minscale_zoom13;
 		<Filter>([railway] = 'rail' or [railway] = 'preserved') and ([tunnel] = 'yes')</Filter>
+		<LineSymbolizer stroke="&color_rail;" stroke-width="4" stroke-opacity="0.6" />
 		<LinePatternSymbolizer file="symbols-otm/rail_z13_tunnel.png"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom14;
 		<Filter>([railway] = 'rail' or [railway] = 'preserved') and ([tunnel] = 'yes')</Filter>
+		<LineSymbolizer stroke="&color_rail;" stroke-width="5" stroke-opacity="0.6" />
 		<LinePatternSymbolizer file="symbols-otm/rail_z14_tunnel.png"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom15;
 		&minscale_zoom17;
 		<Filter>([railway] = 'rail' or [railway] = 'preserved') and ([tunnel] = 'yes')</Filter>
+		<LineSymbolizer stroke="&color_rail;" stroke-width="6" stroke-opacity="0.6" />
 		<LinePatternSymbolizer file="symbols-otm/rail_z15_tunnel.png"/>
 	</Rule>
-	
+
 	<Rule>
 		&maxscale_zoom12;
 		&minscale_zoom12;
@@ -120,7 +114,7 @@
 		<Filter>(([railway] = 'narrow_gauge') or ([railway] = 'funicular')) and ([tunnel] = 'yes') </Filter>
 		<LinePatternSymbolizer file="symbols-otm/rail_small_tunnel.png"/>
 	</Rule>
-	
+
 
 	<Rule>
 		&maxscale_zoom13;
@@ -145,21 +139,29 @@
 		&maxscale_zoom12;
 		&minscale_zoom17;
 		<Filter>[railway] = 'light_rail' and [tunnel] != 'yes'</Filter>
-		<LineSymbolizer stroke="white" stroke-width="4.5" stroke-opacity="0.8" />
+		<LineSymbolizer stroke="&color_rail;" stroke-width="6" stroke-opacity="0.9" />
 		<LinePatternSymbolizer file="symbols-otm/rail_small.png"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom17;
 		<Filter>[railway] = 'light_rail' and [tunnel] = 'yes'</Filter>
+		<LineSymbolizer stroke="&color_rail;" stroke-width="6" stroke-opacity="0.6" />
 		<LinePatternSymbolizer file="symbols-otm/rail_small_tunnel.png"/>
 	</Rule>
-	
+
 	<Rule>
 		&maxscale_zoom12;
 		&minscale_zoom17;
 		<Filter>[railway] = 'subway' and [tunnel] != 'yes'</Filter>
-		<LineSymbolizer stroke="white" stroke-width="4.5" stroke-opacity="0.8" />
+		<LineSymbolizer stroke="&color_rail;" stroke-width="6" stroke-opacity="0.9" />
 		<LinePatternSymbolizer file="symbols-otm/rail_small.png"/>
+	</Rule>
+	<Rule>
+		&maxscale_zoom12;
+		&minscale_zoom17;
+		<Filter>[railway] = 'subway' and [tunnel] = 'yes'</Filter>
+		<LineSymbolizer stroke="&color_rail;" stroke-width="6" stroke-opacity="0.6" />
+		<LinePatternSymbolizer file="symbols-otm/rail_small_tunnel.png"/>
 	</Rule>
 </Style>

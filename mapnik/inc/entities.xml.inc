@@ -43,6 +43,12 @@
 <!ENTITY maxscale_zoom18 "<MaxScaleDenominator>2500</MaxScaleDenominator>">
 <!ENTITY minscale_zoom18 "">
 
-<!ENTITY color_roads_1 "#f59729">
+<!-- CUSTOMIZATION: unified to one yellow (was orange #f59729 for motorway/
+     trunk/primary vs yellow #f7e761 for secondary/tertiary). See ../../../CUSTOMIZATIONS.md -->
+<!ENTITY color_roads_1 "#f7e761">
 <!ENTITY color_roads_2 "#f7e761">
 <!ENTITY color_roads_c "#aaaaaa">
+
+<!-- CUSTOMIZATION: bold red underlay for all passenger rail (rail/subway/
+     light_rail/tram) so BART/Caltrain/Muni read clearly. See ../../../CUSTOMIZATIONS.md -->
+<!ENTITY color_rail "#e31a1c">

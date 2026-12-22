@@ -1,3 +1,6 @@
+<!-- CUSTOMIZATION: BART (subway) stations get the same bold red marker + a
+     name label, which upstream didn't draw at all for subway stations here
+     (only the tiny generic icon). See ../../../CUSTOMIZATIONS.md -->
 <Style name="railway-points">
 	<Rule>
 		&maxscale_zoom14;
@@ -5,17 +8,20 @@
 		<Filter>[railway] = 'level_crossing'</Filter>
 		<PointSymbolizer file="symbols-otm/railway_crossing.png"/>
 	</Rule>
-	
+
 	<Rule>
 		&maxscale_zoom13;
 		&minscale_zoom14;
 		<Filter>[railway] = 'station' and ([subway] = 'yes' or [station] = 'subway')</Filter>
-		<PointSymbolizer file="symbols-otm/station_subway_z13.png" />
+		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1.5" width="20" height="20" allow-overlap="true" />
+		<PointSymbolizer file="symbols-otm/station_subway_z13.png" transform="scale(1.6)" />
 	</Rule>
 	<Rule>
 		&maxscale_zoom15;
 		&minscale_zoom17;
 		<Filter>[railway] = 'station' and ([subway] = 'yes' or [station] = 'subway')</Filter>
-		<PointSymbolizer file="symbols-otm/station_subway.png" />
+		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="2" width="26" height="26" allow-overlap="true" />
+		<PointSymbolizer file="symbols-otm/station_subway.png" transform="scale(1.6)" />
+		<TextSymbolizer fontset-name="sans-oblique" size="12" fill="black" halo-radius="2" halo-fill="rgba(255,255,255,0.9)" placement="point" allow-overlap="true" dy="12" wrap-width="100">[name]</TextSymbolizer>
 	</Rule>
 </Style>

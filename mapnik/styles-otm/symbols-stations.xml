@@ -1,3 +1,6 @@
+<!-- CUSTOMIZATION: added a bold red (&color_rail;) circle marker behind each
+     station icon, bumped icon scale ~1.4x, and bumped station-name text size
+     9->12 (was easy to miss at print scale). See ../../../CUSTOMIZATIONS.md -->
 <Style name="symbols-stations">
 
 <!-- Stations without rotation -->
@@ -5,34 +8,39 @@
 		&maxscale_zoom12;
 		&minscale_zoom13;
 		<Filter>[direction]=null and [railway] = 'station' and not ([subway] = 'yes' or [station] = 'subway')</Filter>
-		<PointSymbolizer file="symbols-otm/station_square.svg" allow-overlap="true" />
+		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1" width="12" height="12" allow-overlap="true" />
+		<PointSymbolizer file="symbols-otm/station_square.svg" allow-overlap="true" transform="scale(1.4)" />
 	</Rule>
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom14;
 		<Filter>[direction]=null and [railway] = 'station' and not ([subway] = 'yes' or [station] = 'subway')</Filter>
-		<PointSymbolizer file="symbols-otm/station_square.svg" allow-overlap="true" />
+		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1" width="14" height="14" allow-overlap="true" />
+		<PointSymbolizer file="symbols-otm/station_square.svg" allow-overlap="true" transform="scale(1.4)" />
 	</Rule>
 	<Rule>
 		&maxscale_zoom15;
 		&minscale_zoom17;
 		<Filter>[direction]=null and [railway] = 'station' and not ([subway] = 'yes' or [station] = 'subway')</Filter>
-		<PointSymbolizer file="symbols-otm/station_square.svg" allow-overlap="true" />
-		<TextSymbolizer fontset-name="sans-oblique" size="9" fill="black" halo-radius="2" halo-fill="rgba(255,255,255,0.8)" placement="point" allow-overlap="true" dy="5" wrap-width="100">[name]</TextSymbolizer>
+		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1.5" width="18" height="18" allow-overlap="true" />
+		<PointSymbolizer file="symbols-otm/station_square.svg" allow-overlap="true" transform="scale(1.4)" />
+		<TextSymbolizer fontset-name="sans-oblique" size="12" fill="black" halo-radius="2" halo-fill="rgba(255,255,255,0.9)" placement="point" allow-overlap="true" dy="8" wrap-width="100">[name]</TextSymbolizer>
 	</Rule>
 
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom14;
 		<Filter>[direction]=null and [railway] = 'halt' and not ([subway] = 'yes' or [station] = 'subway')</Filter>
-		<PointSymbolizer file="symbols-otm/station_square.svg" allow-overlap="true" />
+		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1" width="14" height="14" allow-overlap="true" />
+		<PointSymbolizer file="symbols-otm/station_square.svg" allow-overlap="true" transform="scale(1.4)" />
 	</Rule>
 	<Rule>
 		&maxscale_zoom15;
 		&minscale_zoom17;
 		<Filter>[direction]=null and [railway] = 'halt' and not ([subway] = 'yes' or [station] = 'subway')</Filter>
-		<PointSymbolizer file="symbols-otm/station_square.svg" allow-overlap="true" />
-		<TextSymbolizer fontset-name="sans-oblique" size="9" fill="black" halo-radius="2" halo-fill="rgba(255,255,255,0.8)" placement="point" allow-overlap="true" dy="5" wrap-width="100">[name]</TextSymbolizer>
+		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1.5" width="18" height="18" allow-overlap="true" />
+		<PointSymbolizer file="symbols-otm/station_square.svg" allow-overlap="true" transform="scale(1.4)" />
+		<TextSymbolizer fontset-name="sans-oblique" size="12" fill="black" halo-radius="2" halo-fill="rgba(255,255,255,0.9)" placement="point" allow-overlap="true" dy="8" wrap-width="100">[name]</TextSymbolizer>
 	</Rule>
 
 <!-- Stations with rotation -->
@@ -41,32 +49,37 @@
 		&maxscale_zoom11;
 		&minscale_zoom11;
 		<Filter>[direction]!=null and [railway] = 'station' and not ([subway] = 'yes' or [station] = 'subway')</Filter>
-		<PointSymbolizer file="symbols-otm/station_rect.svg" allow-overlap="true" transform="rotate([direction]) scale(0.7)"/>
+		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1" width="10" height="10" allow-overlap="true" />
+		<PointSymbolizer file="symbols-otm/station_rect.svg" allow-overlap="true" transform="rotate([direction]) scale(1.0)"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom12;
 		&minscale_zoom12;
 		<Filter>[direction]!=null and [railway] = 'station' and not ([subway] = 'yes' or [station] = 'subway')</Filter>
-		<PointSymbolizer file="symbols-otm/station_rect.svg" allow-overlap="true" transform="rotate([direction]) scale(0.9)"/>
+		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1" width="12" height="12" allow-overlap="true" />
+		<PointSymbolizer file="symbols-otm/station_rect.svg" allow-overlap="true" transform="rotate([direction]) scale(1.3)"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom13;
 		&minscale_zoom13;
 		<Filter>[direction]!=null and [railway] = 'station' and not ([subway] = 'yes' or [station] = 'subway')</Filter>
-		<PointSymbolizer file="symbols-otm/station_rect.svg" allow-overlap="true" transform="rotate([direction]) scale(1)"/>
+		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1.2" width="14" height="14" allow-overlap="true" />
+		<PointSymbolizer file="symbols-otm/station_rect.svg" allow-overlap="true" transform="rotate([direction]) scale(1.4)"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom14;
 		<Filter>[direction]!=null and [railway] = 'station' and not ([subway] = 'yes' or [station] = 'subway')</Filter>
-		<PointSymbolizer file="symbols-otm/station_rect.svg" allow-overlap="true"  transform="rotate([direction]) scale(1.1)"/>
+		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1.2" width="16" height="16" allow-overlap="true" />
+		<PointSymbolizer file="symbols-otm/station_rect.svg" allow-overlap="true"  transform="rotate([direction]) scale(1.5)"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom15;
 		&minscale_zoom17;
 		<Filter>[direction]!=null and [railway] = 'station' and not ([subway] = 'yes' or [station] = 'subway')</Filter>
-		<PointSymbolizer file="symbols-otm/station_rect.svg" allow-overlap="true"  transform="rotate([direction]) scale(1.2)"/>
-		<TextSymbolizer fontset-name="sans-oblique" size="9" fill="black" halo-radius="2" halo-fill="rgba(255,255,255,0.8)" placement="point" allow-overlap="true" dy="7" wrap-width="100">[name]</TextSymbolizer>
+		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1.5" width="20" height="20" allow-overlap="true" />
+		<PointSymbolizer file="symbols-otm/station_rect.svg" allow-overlap="true"  transform="rotate([direction]) scale(1.7)"/>
+		<TextSymbolizer fontset-name="sans-oblique" size="12" fill="black" halo-radius="2" halo-fill="rgba(255,255,255,0.9)" placement="point" allow-overlap="true" dy="10" wrap-width="100">[name]</TextSymbolizer>
 	</Rule>
 
 	<!-- railway=halt -->
@@ -74,26 +87,30 @@
 		&maxscale_zoom12;
 		&minscale_zoom12;
 		<Filter>[direction]!=null and [railway] = 'halt' and not ([subway] = 'yes' or [station] = 'subway')</Filter>
-		<PointSymbolizer file="symbols-otm/station_rect.svg" allow-overlap="true" transform="rotate([direction]) scale(0.7)"/>
+		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1" width="10" height="10" allow-overlap="true" />
+		<PointSymbolizer file="symbols-otm/station_rect.svg" allow-overlap="true" transform="rotate([direction]) scale(1.0)"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom13;
 		&minscale_zoom13;
 		<Filter>[direction]!=null and [railway] = 'halt' and not ([subway] = 'yes' or [station] = 'subway')</Filter>
-		<PointSymbolizer file="symbols-otm/station_rect.svg" allow-overlap="true" transform="rotate([direction]) scale(0.8)"/>
+		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1" width="12" height="12" allow-overlap="true" />
+		<PointSymbolizer file="symbols-otm/station_rect.svg" allow-overlap="true" transform="rotate([direction]) scale(1.1)"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom14;
 		<Filter>[direction]!=null and [railway] = 'halt' and not ([subway] = 'yes' or [station] = 'subway')</Filter>
-		<PointSymbolizer file="symbols-otm/station_rect.svg" allow-overlap="true"  transform="rotate([direction]) scale(0.9)"/>
+		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1.2" width="14" height="14" allow-overlap="true" />
+		<PointSymbolizer file="symbols-otm/station_rect.svg" allow-overlap="true"  transform="rotate([direction]) scale(1.3)"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom15;
 		&minscale_zoom17;
 		<Filter>[direction]!=null and [railway] = 'halt' and not ([subway] = 'yes' or [station] = 'subway')</Filter>
-		<PointSymbolizer file="symbols-otm/station_rect.svg" allow-overlap="true"  transform="rotate([direction]) scale(0.9)"/>
-		<TextSymbolizer fontset-name="sans-oblique" size="9" fill="black" halo-radius="2" halo-fill="rgba(255,255,255,0.8)" placement="point" allow-overlap="true" dy="7" wrap-width="100">[name]</TextSymbolizer>
+		<MarkersSymbolizer fill="&color_rail;" stroke="white" stroke-width="1.2" width="14" height="14" allow-overlap="true" />
+		<PointSymbolizer file="symbols-otm/station_rect.svg" allow-overlap="true"  transform="rotate([direction]) scale(1.3)"/>
+		<TextSymbolizer fontset-name="sans-oblique" size="12" fill="black" halo-radius="2" halo-fill="rgba(255,255,255,0.9)" placement="point" allow-overlap="true" dy="10" wrap-width="100">[name]</TextSymbolizer>
 	</Rule>
 
 </Style>
