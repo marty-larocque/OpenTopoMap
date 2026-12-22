@@ -59,3 +59,9 @@
 <!ENTITY color_land_federal "#8b5a2b">
 <!ENTITY color_land_regional "#4a7c1f">
 <!ENTITY color_land_local "#5b8a6b">
+
+<!-- CUSTOMIZATION: bike infrastructure (physically dedicated vs. shared
+     with motor traffic) and named/signed bike routes. See ../../../CUSTOMIZATIONS.md -->
+<!ENTITY color_bike_dedicated "#0066cc">
+<!ENTITY color_bike_shared "#00b3b3">
+<!ENTITY color_bike_route "#8e44ad">

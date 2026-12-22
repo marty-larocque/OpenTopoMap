@@ -86,6 +86,12 @@ node,way   amenity      text         polygon
 node,way   area         text         # hard coded support for area=1/yes => polygon is in osm2pgsql
 node,way   attraction   text         linear
 node,way   barrier      text         linear
+# CUSTOMIZATION: added cycleway* for dedicated-vs-shared bike infrastructure
+# categorization. See ../CUSTOMIZATIONS.md
+node,way   cycleway     text         linear
+node,way   cycleway:left  text       linear
+node,way   cycleway:right text       linear
+node,way   cycleway:both  text       linear
 node,way   bicycle      text
 node,way   brand        text         linear
 node,way   bridge       text         linear

@@ -1,0 +1,28 @@
+<!-- CUSTOMIZATION: new file. Named/signed bicycle ROUTES — OSM
+     type=route/route=bicycle relations (e.g. "Pacific Coast Bike Route",
+     numbered Caltrans routes), sourced from route_ways (see
+     ../osm2pgsql/routes.lua) — a completely different kind of data from
+     bike-infrastructure.xml's way-level tags. A route relation only
+     records "this street is part of route X"; the street itself might have
+     no bike-specific tag at all (ordinary road, just signed). Purple
+     dashed, independent overlay — a street can be both a named route AND
+     have dedicated infrastructure, or one without the other; this layer
+     doesn't know or care which, it only draws where a route relation
+     exists. See ../../../CUSTOMIZATIONS.md -->
+<Style name="bike-routes">
+	<Rule>
+		&maxscale_zoom12;
+		&minscale_zoom13;
+		<LineSymbolizer stroke="&color_bike_route;" stroke-width="1.5" stroke-opacity="0.7" stroke-dasharray="6,4" />
+	</Rule>
+	<Rule>
+		&maxscale_zoom14;
+		&minscale_zoom14;
+		<LineSymbolizer stroke="&color_bike_route;" stroke-width="2" stroke-opacity="0.7" stroke-dasharray="7,4" />
+	</Rule>
+	<Rule>
+		&maxscale_zoom15;
+		&minscale_zoom17;
+		<LineSymbolizer stroke="&color_bike_route;" stroke-width="2.5" stroke-opacity="0.7" stroke-dasharray="8,4" />
+	</Rule>
+</Style>

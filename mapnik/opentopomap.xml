@@ -39,6 +39,9 @@
 	<!ENTITY railways SYSTEM "styles-otm/railways.xml">
 	<!-- CUSTOMIZATION: new. See ../CUSTOMIZATIONS.md -->
 	<!ENTITY passenger-rail SYSTEM "styles-otm/passenger-rail.xml">
+	<!-- CUSTOMIZATION: new. See ../CUSTOMIZATIONS.md -->
+	<!ENTITY bike-infrastructure SYSTEM "styles-otm/bike-infrastructure.xml">
+	<!ENTITY bike-routes SYSTEM "styles-otm/bike-routes.xml">
 	<!ENTITY airports-casing SYSTEM "styles-otm/airports-casing.xml">
 	<!ENTITY airports-fill SYSTEM "styles-otm/airports-fill.xml">
 	<!ENTITY airports-poly SYSTEM "styles-otm/airports-poly.xml">
@@ -127,6 +130,8 @@
 	&railways-embankment;
 	&railways;
 	&passenger-rail;
+	&bike-infrastructure;
+	&bike-routes;
 	&airports-casing;
 	&airports-fill;
 	&airports-poly;
@@ -448,6 +453,30 @@
 			     geometry_columns catalog, which doesn't know about our
 			     alias, not by parsing the SELECT list. -->
 			<Parameter name="table">(SELECT geom, routes, electrified, tunnel FROM route_ways WHERE routes ~ 'train|subway|light_rail|tram') AS passenger_rail </Parameter>
+			<Parameter name="dbname">gis</Parameter>
+			&postgis-settings;
+		</Datasource>
+	</Layer>
+
+	<!-- CUSTOMIZATION: new layer. Way-level infrastructure tags, from the
+	     classic-backend gis db (not route_ways) — see
+	     styles-otm/bike-infrastructure.xml. See ../CUSTOMIZATIONS.md -->
+	<Layer name="bike-infrastructure">
+		<StyleName>bike-infrastructure</StyleName>
+		<Datasource>
+			<Parameter name="table">(SELECT way, CASE WHEN highway = 'cycleway' OR cycleway = 'track' OR "cycleway:left" = 'track' OR "cycleway:right" = 'track' OR "cycleway:both" = 'track' OR (highway IN ('path','footway','bridleway') AND bicycle = 'designated') THEN 'dedicated' WHEN cycleway IN ('lane','shared_lane') OR "cycleway:left" IN ('lane','shared_lane') OR "cycleway:right" IN ('lane','shared_lane') OR "cycleway:both" IN ('lane','shared_lane') OR bicycle IN ('designated','yes') THEN 'shared' ELSE NULL END AS bike_class FROM planet_osm_line WHERE highway = 'cycleway' OR cycleway IS NOT NULL OR "cycleway:left" IS NOT NULL OR "cycleway:right" IS NOT NULL OR "cycleway:both" IS NOT NULL OR bicycle IS NOT NULL) AS bike_infra WHERE bike_class IS NOT NULL </Parameter>
+			<Parameter name="dbname">gis</Parameter>
+			&postgis-settings;
+		</Datasource>
+	</Layer>
+
+	<!-- CUSTOMIZATION: new layer. Named/signed route relations, from
+	     route_ways (flex backend) — see styles-otm/bike-routes.xml.
+	     See ../CUSTOMIZATIONS.md -->
+	<Layer name="bike-routes">
+		<StyleName>bike-routes</StyleName>
+		<Datasource>
+			<Parameter name="table">(SELECT geom, routes FROM route_ways WHERE routes ~ 'bicycle') AS bike_routes </Parameter>
 			<Parameter name="dbname">gis</Parameter>
 			&postgis-settings;
 		</Datasource>
