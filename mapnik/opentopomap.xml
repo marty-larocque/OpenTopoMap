@@ -762,10 +762,23 @@
 	</Layer>
 
 	<!-- CUSTOMIZATION: new layer. See ../CUSTOMIZATIONS.md -->
+	<!-- CUSTOMIZATION: selects ST_PointOnSurface(way), not way itself —
+	     see ../CUSTOMIZATIONS.md. Many public-land polygons here are thin
+	     ring/donut shapes (a park that's just the shoreline buffer around
+	     a reservoir) or long, elongated, ridge-following strips. Mapnik's
+	     own placement="interior"/"point" logic can fail outright to find
+	     any point for shapes like that (not a collision — confirmed with
+	     allow-overlap="true", still nothing) or, for "point", can pick a
+	     naive centroid that lands in the donut's hole, off the actual
+	     land. ST_PointOnSurface is specifically guaranteed to return a
+	     point ON the input geometry regardless of concavity, so computing
+	     it ourselves in SQL and handing Mapnik an already-decided Point
+	     sidesteps both failure modes entirely — there's only one place
+	     left for the text to go. -->
 	<Layer name="public-lands-text">
 	 <StyleName>public-lands-text</StyleName>
 	 <Datasource>
-	   <Parameter name="table">(SELECT way,name,operator,boundary,leisure,way_area,land_class FROM public_land_polygons WHERE (leisure = 'nature_reserve' OR boundary IN ('protected_area','national_park')) AND name IS NOT NULL) AS public_lands </Parameter>
+	   <Parameter name="table">(SELECT ST_PointOnSurface(way) AS way,name,operator,boundary,leisure,way_area,land_class FROM public_land_polygons WHERE (leisure = 'nature_reserve' OR boundary IN ('protected_area','national_park')) AND name IS NOT NULL) AS public_lands </Parameter>
 	   <Parameter name="dbname">gis</Parameter>
 	   &postgis-settings;
 	 </Datasource>

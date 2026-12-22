@@ -8,6 +8,57 @@ pointing back here.
 
 Branch: `custom-style` (off `master`, which tracks upstream).
 
+## 2026-09-03 (6) — Corrections to the previous entry: dedup direction, and the *actual* reason labels were missing
+
+Two corrections to "(5)" below, both from direct user pushback that turned
+out to be right both times.
+
+- **Dedup direction flipped: keep the larger polygon, drop the smaller**
+  (`scripts/entrypoint.sh`'s `public_land_polygons` view). The original
+  version of this fix kept the smaller, more specifically-named polygon
+  (e.g. "Rancho Corral de Tierra") and dropped the larger generic one
+  ("Golden Gate National Recreation Area") when they overlap. Told this
+  was backwards: the smaller polygon is essentially never a perfect
+  subset of the larger one (here, 91.7%, not 100%), so dropping the
+  bigger one risks silently erasing whatever sliver of area only the
+  bigger one covered — no fill, no border, nothing. Keeping the bigger
+  one never drops coverage; the only cost is occasionally losing the
+  more specific name in favor of the more general one. Flipped the
+  `NOT EXISTS` subquery's comparison and the join alias name (`smaller`
+  → `larger`) accordingly.
+- **The actual reason so many public-land names weren't rendering: not a
+  placement-finding failure, a genuine label collision with this
+  terrain's own density** (`styles-otm/public-lands-text.xml`). The
+  previous entry concluded (from testing a wildlife refuge polygon) that
+  Mapnik's placement logic was failing outright, independent of
+  collision, and left it there without a fix. That test case was flawed
+  — the specific polygon part tested has its `ST_PointOnSurface` *outside
+  this render's bounding box entirely*, so of course nothing showed,
+  regardless of placement settings. Retested properly on in-bounds,
+  isolated polygons (Golden Gate National Recreation Area, Lake Chabot
+  Regional Park): both render correctly and legibly the instant
+  `allow-overlap="true"`, with nothing else about the Rule touched, and
+  both are still missing at `allow-overlap="false"`. This *is* a
+  collision after all — just not with each other, and not a placement
+  failure. This bbox's other label layers (contour elevation numbers,
+  creek names, spot heights) are dense enough that "never overlap
+  anything" leaves almost no legal position for a multi-word park name
+  anywhere in frame. Fixed by setting `allow-overlap="true"` on every
+  Rule in this Style — a large, prominent, named public-land polygon
+  with no label at all is a worse outcome than its label occasionally
+  sitting on a thin contour number.
+  - `ST_PointOnSurface(way)` (computed in `opentopomap.xml`'s
+    `"public-lands-text"` Layer SQL, replacing the raw polygon) is kept
+    regardless — it's still a real, independent improvement for the
+    ring/donut-shaped and elongated parks in this data, guaranteeing the
+    anchor point actually lands on the polygon rather than trusting
+    Mapnik's own centroid/interior-point logic, which isn't reliable for
+    concave shapes. It just wasn't the fix for *this* symptom.
+  - Upstream's `text-natural-poly.xml` nature-reserve name rule
+    (`character-spacing="20"` + `wrap-width="100"` at its largest tier)
+    is still unexamined/unchanged — flagged in the previous entry,
+    still an open question, not touched this round either.
+
 ## 2026-09-03 (5) — Recovered ~106 statewide "orphaned" park polygons; fixed a name/operator self-collision
 
 - **`public_land_polygons` view** (new, created in `entrypoint.sh`; consumed

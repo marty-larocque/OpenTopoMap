@@ -12,61 +12,76 @@
 
      Name+operator are one TextSymbolizer (nested <Format>, not two
      separate Rules each with their own placement) — found via a user
-     screenshot that several large parks (e.g. the polygon actually named
-     "Golden Gate National Recreation Area" south of Montara, distinct
-     from the similarly-large, adjacent "Rancho Corral de Tierra") had
-     *no* label at all, name or operator. Root cause, confirmed by
-     temporarily setting allow-overlap="false" and re-rendering: with two
-     separate TextSymbolizers both using placement="interior" on the same
-     polygon, Mapnik computes the same representative point for both, and
-     the old dy gap (e.g. -7 for name, 11 for operator, an 18px gap) isn't
-     reliably enough clearance once the *name* wraps to two lines
-     (wrap-width=120 at size 13-14, and "Golden Gate National Recreation
-     Area" is 36 characters) — the name's own bounding box grows downward
-     into the operator's territory, so allow-overlap="false" (correctly)
-     drops whichever placement is evaluated second. Enabling
-     allow-overlap made both appear, confirming it was a collision between
-     our *own* two labels for the *same* polygon, not a conflict with
-     anything external. Merging into one TextSymbolizer makes that
-     structurally impossible — Mapnik places name+operator as a single
-     block, so there's nothing left for it to collide with itself. See
-     ../../../CUSTOMIZATIONS.md -->
+     screenshot that several large parks had *no* label at all, name or
+     operator. First cause: two separate TextSymbolizers both using
+     placement="interior" on the same polygon computed the same
+     representative point, and the dy gap between them wasn't reliable
+     clearance once the name wrapped to multiple lines — confirmed with
+     a temporary allow-overlap="true" (both appeared), fixed by merging
+     into one atomic block.
+
+     `way` here is ST_PointOnSurface(way), not the polygon itself (see
+     opentopomap.xml's "public-lands-text" Layer SQL) — a number of
+     public-land polygons in this terrain are thin ring/donut shapes (a
+     park that's just the shoreline buffer around a reservoir) or long,
+     elongated, ridge-following strips, and Mapnik's own placement logic
+     (interior *or* point/centroid) isn't reliable for shapes like that:
+     interior can fail to find a point at all, and a plain centroid isn't
+     guaranteed to land *inside* a concave/ring polygon (it can land in
+     the donut's hole). PostGIS's ST_PointOnSurface is guaranteed to
+     return a point on the geometry regardless of concavity, so computing
+     it ourselves sidesteps both failure modes — Mapnik just places text
+     at whatever point it's given.
+
+     allow-overlap="true" is deliberate, not a placeholder: even after
+     the two fixes above, most public-land names still didn't render at
+     allow-overlap="false" (verified on multiple unrelated parks — Golden
+     Gate National Recreation Area, Lake Chabot Regional Park — each
+     rendered correctly and legibly the moment allow-overlap was flipped
+     to true, with nothing else about the Rule changed). This terrain's
+     other label layers are extremely dense — contour elevation numbers,
+     creek names, and spot-height labels are packed close enough together
+     that "don't overlap anything" leaves almost no space anywhere for a
+     multi-word park name. A large, prominent, named public-land polygon
+     with no label at all is a worse outcome than its label occasionally
+     sitting on top of a thin contour number, so this Style wins ties
+     rather than losing to them. See ../../../CUSTOMIZATIONS.md -->
 <Style name="public-lands-text">
 	<Rule>
 		&maxscale_zoom12;
 		&minscale_zoom13;
 		<Filter>(([boundary] = 'protected_area' or [boundary] = 'national_park') and [leisure] != 'nature_reserve') and [way_area] &gt; 2E6 and [name] != null and [land_class] = 'federal'</Filter>
-		<TextSymbolizer fontset-name="sans-book" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="120" dy="-6"><Format fontset-name="sans-book" size="13" fill="&color_land_federal;">[name]</Format><Format fontset-name="sans-oblique" size="10" fill="#666666">"\n" + [operator]</Format></TextSymbolizer>
+		<TextSymbolizer fontset-name="sans-book" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="point" allow-overlap="true" wrap-width="120" dy="-6"><Format fontset-name="sans-book" size="13" fill="&color_land_federal;">[name]</Format><Format fontset-name="sans-oblique" size="10" fill="#666666">"\n" + [operator]</Format></TextSymbolizer>
 	</Rule>
 	<Rule>
 		&maxscale_zoom12;
 		&minscale_zoom13;
 		<Filter>(([boundary] = 'protected_area' or [boundary] = 'national_park') and [leisure] != 'nature_reserve') and [way_area] &gt; 2E6 and [name] != null and [land_class] = 'regional'</Filter>
-		<TextSymbolizer fontset-name="sans-book" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="120" dy="-6"><Format fontset-name="sans-book" size="13" fill="&color_land_regional;">[name]</Format><Format fontset-name="sans-oblique" size="10" fill="#666666">"\n" + [operator]</Format></TextSymbolizer>
+		<TextSymbolizer fontset-name="sans-book" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="point" allow-overlap="true" wrap-width="120" dy="-6"><Format fontset-name="sans-book" size="13" fill="&color_land_regional;">[name]</Format><Format fontset-name="sans-oblique" size="10" fill="#666666">"\n" + [operator]</Format></TextSymbolizer>
 	</Rule>
 	<Rule>
 		&maxscale_zoom12;
 		&minscale_zoom13;
 		<Filter>(([boundary] = 'protected_area' or [boundary] = 'national_park') and [leisure] != 'nature_reserve') and [way_area] &gt; 2E6 and [name] != null and [land_class] = 'local'</Filter>
-		<TextSymbolizer fontset-name="sans-book" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="120" dy="-6"><Format fontset-name="sans-book" size="13" fill="&color_land_local;">[name]</Format><Format fontset-name="sans-oblique" size="10" fill="#666666">"\n" + [operator]</Format></TextSymbolizer>
+		<TextSymbolizer fontset-name="sans-book" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="point" allow-overlap="true" wrap-width="120" dy="-6"><Format fontset-name="sans-book" size="13" fill="&color_land_local;">[name]</Format><Format fontset-name="sans-oblique" size="10" fill="#666666">"\n" + [operator]</Format></TextSymbolizer>
 	</Rule>
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom17;
 		<Filter>(([boundary] = 'protected_area' or [boundary] = 'national_park') and [leisure] != 'nature_reserve') and [name] != null and [land_class] = 'federal'</Filter>
-		<TextSymbolizer fontset-name="sans-book" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="120" dy="-7"><Format fontset-name="sans-book" size="14" fill="&color_land_federal;">[name]</Format><Format fontset-name="sans-oblique" size="11" fill="#666666">"\n" + [operator]</Format></TextSymbolizer>
+		<TextSymbolizer fontset-name="sans-book" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="point" allow-overlap="true" wrap-width="120" dy="-7"><Format fontset-name="sans-book" size="14" fill="&color_land_federal;">[name]</Format><Format fontset-name="sans-oblique" size="11" fill="#666666">"\n" + [operator]</Format></TextSymbolizer>
 	</Rule>
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom17;
 		<Filter>(([boundary] = 'protected_area' or [boundary] = 'national_park') and [leisure] != 'nature_reserve') and [name] != null and [land_class] = 'regional'</Filter>
-		<TextSymbolizer fontset-name="sans-book" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="120" dy="-7"><Format fontset-name="sans-book" size="14" fill="&color_land_regional;">[name]</Format><Format fontset-name="sans-oblique" size="11" fill="#666666">"\n" + [operator]</Format></TextSymbolizer>
+		<TextSymbolizer fontset-name="sans-book" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="point" allow-overlap="true" wrap-width="120" dy="-7"><Format fontset-name="sans-book" size="14" fill="&color_land_regional;">[name]</Format><Format fontset-name="sans-oblique" size="11" fill="#666666">"\n" + [operator]</Format></TextSymbolizer>
 	</Rule>
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom17;
 		<Filter>(([boundary] = 'protected_area' or [boundary] = 'national_park') and [leisure] != 'nature_reserve') and [name] != null and [land_class] = 'local'</Filter>
-		<TextSymbolizer fontset-name="sans-book" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="120" dy="-7"><Format fontset-name="sans-book" size="14" fill="&color_land_local;">[name]</Format><Format fontset-name="sans-oblique" size="11" fill="#666666">"\n" + [operator]</Format></TextSymbolizer>
+		<TextSymbolizer fontset-name="sans-book" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="point" allow-overlap="true" wrap-width="120" dy="-7"><Format fontset-name="sans-book" size="14" fill="&color_land_local;">[name]</Format><Format fontset-name="sans-oblique" size="11" fill="#666666">"\n" + [operator]</Format></TextSymbolizer>
 	</Rule>
 
 	<!-- Fallback: operator alone, for the leisure=nature_reserve case only
@@ -80,12 +95,12 @@
 		&maxscale_zoom12;
 		&minscale_zoom13;
 		<Filter>[leisure] = 'nature_reserve' and [way_area] &gt; 2E6 and [operator] != null</Filter>
-		<TextSymbolizer fontset-name="sans-oblique" size="10" fill="#666666" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="140" dy="10">[operator]</TextSymbolizer>
+		<TextSymbolizer fontset-name="sans-oblique" size="10" fill="#666666" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="point" allow-overlap="true" wrap-width="140" dy="10">[operator]</TextSymbolizer>
 	</Rule>
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom17;
 		<Filter>[leisure] = 'nature_reserve' and [operator] != null</Filter>
-		<TextSymbolizer fontset-name="sans-oblique" size="11" fill="#666666" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="interior" allow-overlap="false" wrap-width="140" dy="11">[operator]</TextSymbolizer>
+		<TextSymbolizer fontset-name="sans-oblique" size="11" fill="#666666" halo-radius="1.5" halo-fill="rgba(255,255,255,0.85)" placement="point" allow-overlap="true" wrap-width="140" dy="11">[operator]</TextSymbolizer>
 	</Rule>
 </Style>
