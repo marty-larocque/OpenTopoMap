@@ -1,0 +1,68 @@
+<!-- CUSTOMIZATION: new file, replaces the &color_rail; additions previously
+     made directly in railways.xml/railway-bridges.xml/trams.xml. Sourced
+     from route_ways (built by osm2pgsql/routes.lua, a flex-backend pass —
+     see that file for why) instead of guessing from railway=*/service=*
+     tags: a way only ends up in route_ways if it's a member of an actual
+     route=train/subway/light_rail/tram relation, which is exactly "carries
+     revenue passenger service" — excludes yard tracks, tail/turnback
+     tracks past a terminal, and freight-only sidings automatically, since
+     none of those are ever route relation members. Cable cars
+     (routes='tram' + electrified='no') are excluded on top of that per an
+     explicit ask — note electrified='no' alone would also catch legitimate
+     diesel passenger trains (Amtrak, ACE, SMART), so the cable-car
+     exclusion is deliberately scoped to routes='tram' only.
+     railways.xml/railway-bridges.xml/trams.xml keep the black tie-mark
+     pattern for all physical track (so yards/sidings/freight still show,
+     just not in red); this layer draws the red overlay independently, on
+     top, everywhere it applies. See ../../../CUSTOMIZATIONS.md -->
+<Style name="passenger-rail">
+	<Rule>
+		&maxscale_zoom12;
+		&minscale_zoom12;
+		<Filter>[routes] != null and not ([routes] = 'tram' and [electrified] = 'no') and [tunnel] != 'yes'</Filter>
+		<LineSymbolizer stroke="&color_rail;" stroke-width="3" stroke-opacity="0.9" />
+	</Rule>
+	<Rule>
+		&maxscale_zoom13;
+		&minscale_zoom13;
+		<Filter>[routes] != null and not ([routes] = 'tram' and [electrified] = 'no') and [tunnel] != 'yes'</Filter>
+		<LineSymbolizer stroke="&color_rail;" stroke-width="4" stroke-opacity="0.9" />
+	</Rule>
+	<Rule>
+		&maxscale_zoom14;
+		&minscale_zoom14;
+		<Filter>[routes] != null and not ([routes] = 'tram' and [electrified] = 'no') and [tunnel] != 'yes'</Filter>
+		<LineSymbolizer stroke="&color_rail;" stroke-width="5" stroke-opacity="0.9" />
+	</Rule>
+	<Rule>
+		&maxscale_zoom15;
+		&minscale_zoom17;
+		<Filter>[routes] != null and not ([routes] = 'tram' and [electrified] = 'no') and [tunnel] != 'yes'</Filter>
+		<LineSymbolizer stroke="&color_rail;" stroke-width="6" stroke-opacity="0.9" />
+	</Rule>
+
+	<Rule>
+		&maxscale_zoom12;
+		&minscale_zoom12;
+		<Filter>[routes] != null and not ([routes] = 'tram' and [electrified] = 'no') and [tunnel] = 'yes'</Filter>
+		<LineSymbolizer stroke="&color_rail;" stroke-width="3" stroke-opacity="0.6" />
+	</Rule>
+	<Rule>
+		&maxscale_zoom13;
+		&minscale_zoom13;
+		<Filter>[routes] != null and not ([routes] = 'tram' and [electrified] = 'no') and [tunnel] = 'yes'</Filter>
+		<LineSymbolizer stroke="&color_rail;" stroke-width="4" stroke-opacity="0.6" />
+	</Rule>
+	<Rule>
+		&maxscale_zoom14;
+		&minscale_zoom14;
+		<Filter>[routes] != null and not ([routes] = 'tram' and [electrified] = 'no') and [tunnel] = 'yes'</Filter>
+		<LineSymbolizer stroke="&color_rail;" stroke-width="5" stroke-opacity="0.6" />
+	</Rule>
+	<Rule>
+		&maxscale_zoom15;
+		&minscale_zoom17;
+		<Filter>[routes] != null and not ([routes] = 'tram' and [electrified] = 'no') and [tunnel] = 'yes'</Filter>
+		<LineSymbolizer stroke="&color_rail;" stroke-width="6" stroke-opacity="0.6" />
+	</Rule>
+</Style>

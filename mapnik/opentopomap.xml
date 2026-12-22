@@ -37,6 +37,8 @@
 	<!ENTITY railways-lowzoom SYSTEM "styles-otm/railways-lowzoom.xml">
 	<!ENTITY railways-embankment SYSTEM "styles-otm/railways-embankment.xml">
 	<!ENTITY railways SYSTEM "styles-otm/railways.xml">
+	<!-- CUSTOMIZATION: new. See ../CUSTOMIZATIONS.md -->
+	<!ENTITY passenger-rail SYSTEM "styles-otm/passenger-rail.xml">
 	<!ENTITY airports-casing SYSTEM "styles-otm/airports-casing.xml">
 	<!ENTITY airports-fill SYSTEM "styles-otm/airports-fill.xml">
 	<!ENTITY airports-poly SYSTEM "styles-otm/airports-poly.xml">
@@ -125,6 +127,7 @@
 	&railways-lowzoom;
 	&railways-embankment;
 	&railways;
+	&passenger-rail;
 	&airports-casing;
 	&airports-fill;
 	&airports-poly;
@@ -434,7 +437,18 @@
 		</Datasource>
 	</Layer>
 
-	
+	<!-- CUSTOMIZATION: new layer. See ../CUSTOMIZATIONS.md and
+	     styles-otm/passenger-rail.xml for why this is a separate layer
+	     sourced from route_ways instead of styling planet_osm_line. -->
+	<Layer name="passenger-rail">
+		<StyleName>passenger-rail</StyleName>
+		<Datasource>
+			<Parameter name="table">(SELECT geom AS way, routes, electrified, tunnel FROM route_ways WHERE routes ~ 'train|subway|light_rail|tram') AS passenger_rail </Parameter>
+			<Parameter name="dbname">gis</Parameter>
+			&postgis-settings;
+		</Datasource>
+	</Layer>
+
 	<Layer name="ferry-routes">
 		<StyleName>ferry-routes</StyleName>
 		<Datasource>
