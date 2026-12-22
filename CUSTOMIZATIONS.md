@@ -8,6 +8,48 @@ pointing back here.
 
 Branch: `custom-style` (off `master`, which tracks upstream).
 
+## 2026-10-30 — Bus route number labels
+
+- **New `text-bus-routes` layer/style** (`styles-otm/text-bus-routes.xml`,
+  new `color_bus_route_text` entity in `inc/entities.xml.inc`, new
+  `opentopomap.xml` entity/layer-order reference/Layer): route-number
+  labels (`route_short_name`) for the GTFS bus lines drawn by
+  `styles-otm/bus-routes.xml`. No data reimport needed —
+  `route_short_name` was already selected by the existing `bus-routes`
+  Layer, it just wasn't being drawn.
+- **Why a separate Style/Layer and not one more symbolizer on
+  `bus-routes`**, which would have been the obvious one-line change:
+  - *z-order*: the `bus-routes` Layer deliberately sits before
+    `roads-casing`/`roads-fill` in the layer order, so bus lines read as
+    running *under* the street network. A `TextSymbolizer` added there is
+    painted over by the road fills.
+  - *collision priority*: Mapnik's label collision detector is shared
+    across layers and earlier placements win. Referencing this layer
+    immediately after `road-names-text` lets the (much sparser)
+    motorway/primary/secondary street names keep their positions, and
+    bus numbers take only the space actually left over.
+- **Only route_short_name of 1-4 characters is labelled** (the length
+  filter in the Layer SQL). The 511 feed's `route_short_name` is NOT NULL
+  for all 1254 shapes but is only sometimes a route *number*: 1097 shapes
+  carry 1-4 chars ("22", "70X", "280", "ECR"), the other ~150 carry free
+  text up to 23 chars ("BPT Shuttle", "ACE Orange", "B - PM Concert",
+  "Express 101"), mostly Commute.org and MV shuttles. First render
+  labelled all of them and was rejected on inspection: a 14-char string
+  eats enough line length to crowd out several real route numbers near
+  it, and `repeat-distance` then restamps it along the whole freeway
+  corridor. Those routes keep their line, just no label.
+- **Placement is deliberately all-or-nothing**: `allow-overlap` left at
+  its default `false`, so a number is drawn only where it genuinely fits,
+  with `repeat-distance` re-labelling long routes periodically and
+  `minimum-path-length` skipping stubs. Useful side effect: the feed
+  ships one shape per route *direction*, so most routes have two
+  near-identical geometries — the second one's labels collide with the
+  first one's and are dropped, so no SQL dedup is needed.
+- `color_bus_route_text` is `#a85400`, a darker shade of the `#ff7f00`
+  line color, which is far too light to read as 10px text even over a
+  white halo. Size/halo left subordinate to street and place names, to
+  match the bus lines' own 0.4 stroke-opacity.
+
 ## 2026-09-10 — BikeLink/Bike Hub icons
 
 - **New `bike-parking` layer/style** (`styles-otm/bike-parking.xml`, new

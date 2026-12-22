@@ -1,0 +1,44 @@
+<!-- CUSTOMIZATION: new file. Route-number labels for the GTFS bus routes
+     drawn by styles-otm/bus-routes.xml (route_short_name, e.g. "22", "70X").
+
+     Deliberately a *separate* Style/Layer rather than another symbolizer on
+     the "bus-routes" Style, for two reasons:
+       - z-order: the "bus-routes" Layer sits before "roads-casing"/"roads-fill"
+         in opentopomap.xml's layer order (bus lines are meant to read as
+         running *under* the street network), so a TextSymbolizer added there
+         would be painted over by the road fills. This Layer is referenced
+         after "road-names-text" instead, where nothing paints over it.
+       - collision priority: Mapnik's label collision detector is shared
+         across layers and earlier placements win, so referencing this after
+         "road-names-text" lets the (far sparser) motorway/primary/secondary
+         street names keep their positions, and bus numbers take only the
+         space that is actually left over.
+
+     Placement is intentionally all-or-nothing per candidate position:
+     allow-overlap stays at its default "false", so a number is drawn only
+     where it genuinely fits. repeat-distance re-labels long routes
+     periodically rather than once per shape. The 511 feed carries one
+     shape per route *direction*, so most routes have two near-identical
+     geometries; no SQL dedup is needed because the second one's labels
+     collide with the first one's and are dropped.
+     See ../../../CUSTOMIZATIONS.md -->
+<Style name="text-bus-routes">
+	<!-- zoom 14 -->
+	<Rule>
+		&maxscale_zoom14;
+		&minscale_zoom14;
+		<TextSymbolizer fontset-name="sans-condensed-bold" size="8" fill="&color_bus_route_text;"
+			halo-radius="1.2" halo-fill="rgba(255,255,255,0.9)"
+			placement="line" repeat-distance="400" minimum-path-length="90"
+			max-char-angle-delta="25" avoid-edges="true">[route_short_name]</TextSymbolizer>
+	</Rule>
+	<!-- zoom 15 and in -->
+	<Rule>
+		&maxscale_zoom15;
+		&minscale_zoom17;
+		<TextSymbolizer fontset-name="sans-condensed-bold" size="10" fill="&color_bus_route_text;"
+			halo-radius="1.5" halo-fill="rgba(255,255,255,0.9)"
+			placement="line" repeat-distance="300" minimum-path-length="70"
+			max-char-angle-delta="25" avoid-edges="true">[route_short_name]</TextSymbolizer>
+	</Rule>
+</Style>

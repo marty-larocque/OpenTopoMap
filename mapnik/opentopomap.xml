@@ -45,6 +45,8 @@
 	<!ENTITY bike-infrastructure SYSTEM "styles-otm/bike-infrastructure.xml">
 	<!ENTITY bike-routes SYSTEM "styles-otm/bike-routes.xml">
 	<!ENTITY bus-routes SYSTEM "styles-otm/bus-routes.xml">
+	<!-- CUSTOMIZATION: route-number labels for the above -->
+	<!ENTITY text-bus-routes SYSTEM "styles-otm/text-bus-routes.xml">
 	<!ENTITY airports-casing SYSTEM "styles-otm/airports-casing.xml">
 	<!ENTITY airports-fill SYSTEM "styles-otm/airports-fill.xml">
 	<!ENTITY airports-poly SYSTEM "styles-otm/airports-poly.xml">
@@ -155,6 +157,9 @@
 	&railway-bridges-casing;
 	&railway-bridges;
 	&road-names-text;
+	<!-- CUSTOMIZATION: after road-names-text on purpose - see
+	     styles-otm/text-bus-routes.xml for the z-order/collision reasoning -->
+	&text-bus-routes;
 	&bridges-casing;
 	&bridges-fill;
 	&bridges-middle;
@@ -816,6 +821,31 @@
 		<StyleName>road-names-text</StyleName>
 		<Datasource>
 			<Parameter name="table">(SELECT way,ST_Length(way) AS length,highway,name,service,surface,tracktype,lanes,embankment,oneway FROM planet_osm_line WHERE (!scale_denominator! &gt; 300000) OR ((bridge IS NULL OR bridge = 'no') AND (tunnel IS NULL OR tunnel != 'yes')) AND ((highway IS NOT NULL AND highway!='construction') OR (leisure='track' AND sport='bobsleigh') OR attraction='summer_toboggan') ORDER BY (CASE WHEN highway IN ('motorway','trunk') THEN 5 WHEN highway='primary' THEN 1 WHEN highway='secondary' THEN 2 WHEN highway='tertiary' THEN 3 ELSE 4 END) DESC ) AS roads</Parameter> 
+			<Parameter name="dbname">gis</Parameter>
+			&postgis-settings;
+		</Datasource>
+	</Layer>
+
+	<!-- CUSTOMIZATION: route-number labels for the GTFS bus routes. Same
+	     table as the "bus-routes" Layer, but a separate Layer so it can be
+	     drawn here (after the road fills and road names) instead of under
+	     them.
+
+	     The length filter is the point of this query: route_short_name is
+	     NOT NULL for every row in the current 511 feed, but it is only
+	     sometimes a route *number*. 1097 of 1254 shapes carry 1-4
+	     characters ("22", "70X", "280", "ECR"); the remaining ~150 carry
+	     free text up to 23 characters ("BPT Shuttle", "ACE Orange",
+	     "B - PM Concert", "Express 101"), mostly Commute.org and MV
+	     shuttles. Labelling those too was tried and rejected: a 14-char
+	     string eats enough line length to crowd out several real route
+	     numbers nearby, and repeat-distance then restamps it along the
+	     whole freeway corridor. Those routes keep their line, just no
+	     label. Raise the 4 if a future feed starts numbering them. -->
+	<Layer name="text-bus-routes">
+		<StyleName>text-bus-routes</StyleName>
+		<Datasource>
+			<Parameter name="table">(SELECT way, route_short_name FROM gtfs_bus_routes WHERE route_short_name IS NOT NULL AND length(route_short_name) BETWEEN 1 AND 4) AS text_bus_routes </Parameter>
 			<Parameter name="dbname">gis</Parameter>
 			&postgis-settings;
 		</Datasource>

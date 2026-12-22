@@ -75,3 +75,7 @@
 
 <!-- CUSTOMIZATION: GTFS bus routes (511.org regional feed). See ../../../CUSTOMIZATIONS.md -->
 <!ENTITY color_bus_route "#ff7f00">
+<!-- CUSTOMIZATION: darker shade of &color_bus_route; for the route-number
+     labels in styles-otm/text-bus-routes.xml; the line color itself is
+     too light to read as 10px text, even over a white halo. -->
+<!ENTITY color_bus_route_text "#a85400">
