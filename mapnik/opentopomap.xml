@@ -87,6 +87,8 @@
 	<!ENTITY symbols-2 SYSTEM "styles-otm/symbols-2.xml">
 	<!ENTITY symbols-poly SYSTEM "styles-otm/symbols-poly.xml">
 	<!ENTITY symbols-point SYSTEM "styles-otm/symbols-point.xml">
+	<!-- CUSTOMIZATION: new. See ../CUSTOMIZATIONS.md -->
+	<!ENTITY bike-parking SYSTEM "styles-otm/bike-parking.xml">
 	<!ENTITY symbols-viewpoint SYSTEM "styles-otm/symbols-viewpoint.xml">
 	<!ENTITY symbols-saddle SYSTEM "styles-otm/symbols-saddle.xml">
 	<!ENTITY text-roads-ref SYSTEM "styles-otm/text-roads-ref.xml">
@@ -178,6 +180,7 @@
 	&symbols-2;
 	&symbols-poly;
 	&symbols-point;
+	&bike-parking;
 	&symbols-viewpoint;
 	&text-roads-ref;
 	&text-waterways;
@@ -729,6 +732,22 @@
 		<StyleName>symbols-point</StyleName>
 		<Datasource>
 			<Parameter name="table">(SELECT way,access,amenity,highway,historic,"memorial:type",castle_type,leaf_type,religion,denomination,denotation,"man_made","tower:type","communication:radio","communication:television",'('&#124;&#124;substring(height from '^[\d]+')&#124;&#124;')' as height,building,"natural",name,ruins,"summit:cross",tourism,"power","generator:source","site_type",sport,disused,abandoned,railway,train,subway,otm_isolation::INTEGER,hiking FROM planet_osm_point) AS symbols </Parameter>
+			<Parameter name="dbname">gis</Parameter>
+			&postgis-settings;
+		</Datasource>
+	</Layer>
+
+	<!-- CUSTOMIZATION: new layer. See styles-otm/bike-parking.xml and
+	     ../CUSTOMIZATIONS.md. amenity=bicycle_parking exists on both
+	     points (the vast majority) and small polygons (e.g. the Caltrain
+	     Bike Station building) — ST_PointOnSurface for the polygon case,
+	     same reasoning as public-lands-text.xml (guaranteed on-geometry
+	     regardless of shape, and here it's simpler than adding a second
+	     Layer for what's typically a single row). -->
+	<Layer name="bike-parking">
+		<StyleName>bike-parking</StyleName>
+		<Datasource>
+			<Parameter name="table">(SELECT * FROM (SELECT way, CASE WHEN operator ILIKE '%bikelink%' OR brand ILIKE '%bikelink%' OR name ILIKE '%bikelink%' THEN 'bikelink' WHEN operator ILIKE '%bike hub%' OR name ILIKE '%bike hub%' OR name ILIKE '%bikehub%' THEN 'bikehub' ELSE NULL END AS bike_facility FROM (SELECT way, operator, brand, name FROM planet_osm_point WHERE amenity = 'bicycle_parking' UNION ALL SELECT ST_PointOnSurface(way) AS way, operator, brand, name FROM planet_osm_polygon WHERE amenity = 'bicycle_parking') src) sub WHERE bike_facility IS NOT NULL) AS bike_parking</Parameter>
 			<Parameter name="dbname">gis</Parameter>
 			&postgis-settings;
 		</Datasource>

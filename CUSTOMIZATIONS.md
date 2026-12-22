@@ -8,6 +8,45 @@ pointing back here.
 
 Branch: `custom-style` (off `master`, which tracks upstream).
 
+## 2026-09-10 — BikeLink/Bike Hub icons
+
+- **New `bike-parking` layer/style** (`styles-otm/bike-parking.xml`, new
+  `symbols-otm/bike_locker.png`/`bike_hub.png` icons, new `opentopomap.xml`
+  Layer): icons for two specific branded bike-storage operators, found by
+  querying this bbox's actual `amenity=bicycle_parking` data for `operator`/
+  `brand`/`name` patterns — `operator`/`brand` were already-imported
+  columns, no re-import needed. Classified into:
+  - "bikelink" — BikeLink electronic bike lockers (`operator`/`brand`/
+    `name` ILIKE '%bikelink%'). 37 in this bbox, all points.
+  - "bikehub" — Bike Hub, a staffed valet bike-parking operator (`operator`/
+    `name` ILIKE '%bike hub%'/'%bikehub%'). Exactly 1 in this bbox — the
+    Caltrain Bike Station at 4th & King — and it's a polygon (a building
+    footprint), not a point, so the query unions `planet_osm_point` with
+    `ST_PointOnSurface(way)` from `planet_osm_polygon` (same reasoning as
+    `public-lands-text.xml`: guaranteed on-geometry regardless of shape).
+  - Deliberately excludes plain `amenity=bicycle_parking` with no matching
+    brand/operator — ~6200 ordinary bike racks in this bbox, not what was
+    asked for, and would be pure clutter at this scale.
+  - Icons are hand-drawn 11x11px colored squares with a bold white letter
+    ("L"/"H"), via a one-off Pillow script (not part of the pipeline —
+    matches the existing tiny-icon convention already used for e.g.
+    `parking.png`, just with colors/letters not used elsewhere: teal for
+    BikeLink, brown/orange for Bike Hub).
+  - Zoom range `&maxscale_zoom13; + &minscale_zoom17;` (visible zoom13
+    through zoom17), *not* the single z16-17 tier used by similar small
+    POI icons elsewhere (e.g. the car-parking icon in
+    `symbols-road.xml`) — that tier is deliberately extreme-zoom-only
+    upstream, but this project's own default print render is fixed at
+    zoom15 (11000x13320px, see README.md), so a z16-17-only Rule would
+    never draw at all on the actual output.
+  - Known caveat, not fixed: the one Bike Hub point sits almost exactly
+    under the 4th & King transfer station's marker (`stations` Layer,
+    drawn last/on top of everything by design — see its own
+    CUSTOMIZATIONS.md entry) — the much larger station dot visually
+    covers the small bike-hub icon there. Only affects this one
+    coincidental case; BikeLink icons elsewhere render and are visible
+    normally.
+
 ## 2026-09-04 — Station clustering: spatial only, not partitioned by name
 
 - **`stations` Layer SQL** (`opentopomap.xml`): `ST_ClusterDBSCAN` was
