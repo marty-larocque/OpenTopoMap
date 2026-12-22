@@ -1,17 +1,28 @@
-<!-- CUSTOMIZATION: new file. Branded/staffed bike storage — as opposed to
+<!-- CUSTOMIZATION: new file (rewritten 2026-10-30 to four classes + the
+     standard OSM symbol). Secure bike storage — as opposed to
      bike-infrastructure.xml (way-level facility tags on the road/path
-     itself) or bike-routes.xml (named/signed routes) — this is
-     amenity=bicycle_parking *points and small areas*, classified by
-     operator/brand/name into the two brands actually present in this
-     data:
-     - "bikelink" — BikeLink electronic bike lockers (coin/keycard-access
-       individual lockers, common at Caltrain/BART/ACE stations).
-     - "bikehub" — Bike Hub, a staffed valet bike-parking operator (only
-       one instance in this bbox: the Caltrain Bike Station in SF).
-     Plain amenity=bicycle_parking with no matching brand/operator (the
-     vast majority — ~6200 ordinary bike racks in this bbox) is
-     deliberately not shown here at all; this layer is specifically about
-     these two named facility types, not bike parking in general.
+     itself) or bike-routes.xml (named/signed routes). Four classes, all
+     drawn with the standard OpenStreetMap bicycle-parking symbol (the "P" +
+     bicycle glyph from openstreetmap-carto, CC0) in a per-class color:
+
+       bikelink      amber #d98c00  BikeLink electronic lockers
+       bikehub       green #2f7d32  Bike Hub secure / controlled-access
+       bikehub_valet blue  #1565c0  Bike Hub staffed valet
+       other_secure  gray  #707070  any other secure parking — OSM
+                                    bicycle_parking=lockers/shed/building/cage,
+                                    plus Bikeep smart racks
+
+     Data comes from the `secure_bike_parking` view (built in
+     scripts/entrypoint.sh), NOT from amenity=bicycle_parking directly: the
+     branded classes are scraped from the operators' own sites because OSM
+     only had 37 of 111 BikeLink and 1 of 12 Bike Hub facilities in this
+     bbox. Plain racks/stands (the ~6200 ordinary bicycle_parking features
+     here) are deliberately not shown at all — this layer is about secure
+     storage, not bike parking in general.
+
+     Colors are duplicated in symbols-otm/bicycle_parking_*.svg (the actual
+     fill) and in scripts/09_add_legend.py (the legend swatch). Changing one
+     means changing all three; they are not computed from each other.
      See ../../../CUSTOMIZATIONS.md -->
 <!-- CUSTOMIZATION: &maxscale_zoom13; + &minscale_zoom17; spans zoom
      tiers 13 through 17 in one Rule (this file's own convention for "show
@@ -27,13 +38,25 @@
 	<Rule>
 		&maxscale_zoom13;
 		&minscale_zoom17;
-		<Filter>[bike_facility] = 'bikelink'</Filter>
-		<PointSymbolizer file="symbols-otm/bike_locker.png"/>
+		<Filter>[facility_class] = 'bikehub_valet'</Filter>
+		<PointSymbolizer file="symbols-otm/bicycle_parking_bikehub_valet.svg" allow-overlap="false"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom13;
 		&minscale_zoom17;
-		<Filter>[bike_facility] = 'bikehub'</Filter>
-		<PointSymbolizer file="symbols-otm/bike_hub.png"/>
+		<Filter>[facility_class] = 'bikehub'</Filter>
+		<PointSymbolizer file="symbols-otm/bicycle_parking_bikehub.svg" allow-overlap="false"/>
+	</Rule>
+	<Rule>
+		&maxscale_zoom13;
+		&minscale_zoom17;
+		<Filter>[facility_class] = 'bikelink'</Filter>
+		<PointSymbolizer file="symbols-otm/bicycle_parking_bikelink.svg" allow-overlap="false"/>
+	</Rule>
+	<Rule>
+		&maxscale_zoom13;
+		&minscale_zoom17;
+		<Filter>[facility_class] = 'other_secure'</Filter>
+		<PointSymbolizer file="symbols-otm/bicycle_parking_secure.svg" allow-overlap="false"/>
 	</Rule>
 </Style>

@@ -749,10 +749,16 @@
 	     same reasoning as public-lands-text.xml (guaranteed on-geometry
 	     regardless of shape, and here it's simpler than adding a second
 	     Layer for what's typically a single row). -->
+	<!-- CUSTOMIZATION: rewritten 2026-10-30. Was a CASE over
+	     amenity=bicycle_parking's operator/brand/name; now reads the
+	     secure_bike_parking view (scripts/entrypoint.sh), which unions the
+	     scraped operator data with OSM's generic secure parking and
+	     deduplicates across the three sources. See that view's comment for
+	     the dedup rules and styles-otm/bike-parking.xml for the classes. -->
 	<Layer name="bike-parking">
 		<StyleName>bike-parking</StyleName>
 		<Datasource>
-			<Parameter name="table">(SELECT * FROM (SELECT way, CASE WHEN operator ILIKE '%bikelink%' OR brand ILIKE '%bikelink%' OR name ILIKE '%bikelink%' THEN 'bikelink' WHEN operator ILIKE '%bike hub%' OR name ILIKE '%bike hub%' OR name ILIKE '%bikehub%' THEN 'bikehub' ELSE NULL END AS bike_facility FROM (SELECT way, operator, brand, name FROM planet_osm_point WHERE amenity = 'bicycle_parking' UNION ALL SELECT ST_PointOnSurface(way) AS way, operator, brand, name FROM planet_osm_polygon WHERE amenity = 'bicycle_parking') src) sub WHERE bike_facility IS NOT NULL) AS bike_parking</Parameter>
+			<Parameter name="table">(SELECT way, facility_class FROM secure_bike_parking) AS bike_parking</Parameter>
 			<Parameter name="dbname">gis</Parameter>
 			&postgis-settings;
 		</Datasource>

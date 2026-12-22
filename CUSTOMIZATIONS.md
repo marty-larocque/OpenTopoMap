@@ -8,6 +8,157 @@ pointing back here.
 
 Branch: `custom-style` (off `master`, which tracks upstream).
 
+## 2026-10-30 (4) — Second map (sfbay), scale bars, louder bus numbers
+
+- **Bus route numbers made more prominent and more frequent**
+  (`styles-otm/text-bus-routes.xml`): z15 size 10->13px, halo 1.5->2,
+  repeat-distance 300->170, minimum-path-length 70->40 (z14 scaled similarly).
+  Worth recording *why both* changed: the two pull against each other. A
+  bigger label wins more collisions but also blocks more of its neighbours,
+  so raising size alone would have *reduced* the number of labels placed --
+  the repeat-distance and minimum-path-length cuts are what buy the density
+  back. Street names are unaffected, since this layer is still referenced
+  after `road-names-text` and therefore still places second.
+- **Scale bar on every map** (`scripts/09_add_legend.py`). Drawn *inside* the
+  legend panel rather than floating in its own corner, so the two boxes
+  cannot collide and there is no second placement decision per map.
+  - The conversion is the part worth remembering: the render is spherical
+    Mercator, where mercator metres are **not** ground metres. Dividing the
+    bbox's mercator width by the pixel width and calling it a scale would
+    overstate distances by 1/cos(lat) -- about **26% at this latitude**.
+    `ground_metres_per_pixel()` multiplies by cos(centre latitude).
+  - Bar length is sized off image width (~5.5%), then rounded down to a
+    1/2/5 x 10^n value. Sized off the *panel* first, which produced a ~0.8in
+    bar at 300 DPI -- too short to measure against; the panel now widens to
+    fit the bar instead. Lands on a 2 km bar on both maps.
+  - Also prints the printed ratio (1:47,356 peninsula, 1:47,160 sfbay),
+    explicitly qualified "at 300 DPI" since it is only true if the file is
+    printed at the size README quotes.
+- **Second map, `sfbay`** -- landscape, same pixel count and same ground
+  scale as `peninsula`, covering all of San Francisco plus as much of Marin
+  and the East Bay as fits. `00_env.sh` now defines `MAPS` plus a
+  `MAP_<name>="west south east north width_px height_px legend_corner"` per
+  map, and `entrypoint.sh` loops over them.
+  - **`BBOX_*` changed meaning**: it is no longer a render extent, it is the
+    *union* of all maps, used only for data preparation (water crop, OSM
+    extract, DEM tiles, hillshade/relief clip, contours, GTFS filter). This
+    is the trap in adding a map: forget to widen `BBOX_*` and delete
+    `.done_05_process_dem`/`.done_06_generate_contours`, and the new area
+    renders with no hillshade and no contours at all.
+  - **sfbay's bounds are not round numbers on purpose.** west/south were
+    chosen to just contain SF (its southern border is 37.7045, so south is
+    37.700), then east/north were *solved* so mercator-extent / pixel-extent
+    equals peninsula's 5.05998 m/px in both axes. That identity is the whole
+    reason the two maps share a scale; moving one edge means re-solving the
+    opposite one. Verified: 1:47,356 vs 1:47,160, a 0.4% difference coming
+    from peninsula's own bbox not being exactly square-pixel.
+  - **What re-running cost, and what it didn't**: the OSM extract already
+    covered (-122.85, 36.95)-(-121.55, 38.35) and all six SRTM tiles were
+    already on disk, so steps 2 and 4 were no-ops. Only hillshade/relief
+    (05) and contours (06) needed regenerating. The water polygons also did
+    *not* need re-downloading despite step 1 cropping them in place and
+    deleting the originals, because `-spat` keeps matching features whole --
+    the surviving Pacific/Bay polygon spans (-123.75, 36.47)-(-121.68,
+    38.79), verified by point-in-polygon to contain San Pablo Bay,
+    Richardson Bay and Suisun. Widening past that *would* mean re-fetching
+    ~2GB.
+  - **Legend corner is per-map.** bottom-left is open water on peninsula but
+    lands on SF's southwest (Lake Merced, Fort Funston) on sfbay -- the one
+    part of that frame that must not be covered. sfbay uses bottom-right,
+    over the Hayward/Castro Valley hills. Caught by measuring the panel
+    rectangle against SF's pixel extent, not by eye.
+  - Framing trade-off left as-is: SF sits near the bottom edge (its southern
+    border is 223px, ~0.74in printed, above it). Shifting the window south
+    would give SF more margin at the cost of Marin and the East Bay, which
+    is the opposite of what was asked for.
+- The legacy single-render override (`./run.sh --width ... --out ...`) still
+  works and still uses the peninsula bbox; `entrypoint.sh` branches on
+  whether any arguments were passed.
+
+## 2026-10-30 (3) — Secure bike parking: operator-sourced data, four classes, standard OSM symbol
+
+- **The `bike-parking` layer no longer reads OSM for the branded classes.**
+  It now reads a new `secure_bike_parking` view. Reason, measured rather
+  than assumed: inside this render's bbox, OSM had **37 of BikeLink's 111**
+  facilities tagged as BikeLink (another 33 exist in OSM as plain
+  `amenity=bicycle_parking` with nothing naming the operator, and 41 are
+  absent outright), and **1 of Bike Hub's 12**. That is why "some BikeLink
+  show and some don't, and no Bike Hub at all" — it was never a style bug.
+- **New scrape step** (`scripts/08b_fetch_secure_bike_parking.py` +
+  `08b_import_secure_bike_parking.sh`, wired into `entrypoint.sh`):
+  - *BikeLink*: `bikelink.org/maps/list` embeds its entire dataset as
+    HTML-escaped JSON in one `data-maps--list-locations-value` attribute.
+    One plain GET, one attribute parse, no JS, no pagination — 745
+    facilities nationwide, all with coordinates.
+  - *Bike Hub*: their map page is only a Google My Maps iframe; My Maps
+    exposes the placemarks as KML at `/maps/d/kml?mid=<mid>&forcekml=1`.
+    The `mid` is read out of the iframe rather than hard-coded, so
+    re-pointing their map at a new document fails loudly instead of
+    silently yielding nothing. 18 placemarks.
+  - Neither is a documented API and neither site states a data license, so:
+    `--min-features` guards against a silently-gutted layer, fetch failure
+    is non-fatal (keeps the previous import), and the step re-runs every
+    time rather than being frozen behind a `.done_` marker, since scraped
+    data goes stale.
+- **Four classes, replacing the old two.** `bikelink` amber `#d98c00`,
+  `bikehub` green `#2f7d32`, `bikehub_valet` blue `#1565c0`,
+  `other_secure` gray `#707070`.
+  - **Valet is not guessed from the name.** "Bike Station" in a name does
+    *not* mean valet. The set comes from Bike Hub's own program pages:
+    Downtown Berkeley, Fruitvale and Uptown list "Free Valet Parking
+    (during staffed hours)" in Services, and Caltrain Downtown SF is
+    "Staffed 7am-7pm / Free Valet Bike Parking". MacArthur and Pleasant
+    Hill list only BikeLink/Bikeep (Pleasant Hill's staffed operation is
+    marked closed), and Caltrain Palo Alto / Menlo Park / Redwood City are
+    explicitly "Controlled-access self parking 24/7". Hand-maintained in
+    `BIKEHUB_VALET_NAMES` because it comes from prose no machine-readable
+    source mirrors.
+  - Bike Hub's map also lists facilities it merely *manages*: `BART
+    BikeLink - *` are BikeLink locker banks (classed amber) and `BART
+    Bikeep - *` are Bikeep smart racks (classed gray), so the green/blue
+    classes stay Bike Hub's own.
+- **New flex osm2pgsql pass for the gray class**
+  (`mapnik/osm2pgsql/bike_parking.lua` + `scripts/03c_import_bike_parking.sh`).
+  Needed because gray keys off `bicycle_parking=lockers/shed/building/cage`,
+  and that tag is reachable from neither a promoted column nor an hstore
+  `tags` column in this import (checked `information_schema`). A second flex
+  pass was cheaper than re-running the full classic import with an edited
+  style file. Nodes and closed ways only — `amenity=bicycle_parking` as a
+  `type=multipolygon` relation is zero in this extract (verified:
+  `osm_id < 0` count is 0 against 422 closed ways), so relation handling is
+  omitted rather than shipped untested.
+- **Dedup is the substance of the new view.** The same physical facility
+  routinely appears in two or three sources at once. Drawn raw that is
+  stacked icons on one spot, and since `PointSymbolizer` defaults to
+  `allow-overlap="false"` an *arbitrary* one wins. The view clusters with
+  `ST_ClusterDBSCAN` and keeps the highest-priority class —
+  valet > bikehub > bikelink > other_secure — so a staffed valet facility
+  that OSM also knows as a plain locker bank reads as valet, not gray.
+  `eps := 50` is in SRID 3857 units, inflated ~1.26x (1/cos 37.7°) relative
+  to real metres, so about 40 m on the ground; `minpoints := 1` so an
+  isolated facility forms its own cluster instead of being dropped as noise.
+  The view is dropped before the import and recreated after, because
+  `ogr2ogr -overwrite` DROPs the table underneath it.
+- **Icons are the standard OSM symbol, and are SVG, not PNG**
+  (`symbols-otm/bicycle_parking_{bikelink,bikehub,bikehub_valet,secure}.svg`):
+  openstreetmap-carto's `symbols/amenity/bicycle_parking.svg` (CC0, the "P" +
+  bicycle glyph) verbatim, with only a `fill` added. Kept as SVG because
+  this mapnik build renders SVG PointSymbolizers (verified before
+  committing to it) and because a 14px PNG would not hold up at this
+  project's 300 DPI print output. Replaces the old 11x11
+  `bike_locker.png`/`bike_hub.png`.
+- **Legend rasterizes those same SVGs through mapnik.** Pillow cannot
+  rasterize SVG and the image has no rsvg/inkscape/ImageMagick, but it has
+  python3-mapnik. `render_svg_symbol()` in `09_add_legend.py` renders the
+  icon via a throwaway one-point map with `transform="scale(k)"`, so the
+  legend swatch is the *same file* the map draws and the two cannot drift.
+  It returns None on any failure so a legend is still produced minus that
+  swatch, rather than failing the render at the last step.
+- Colors now live in three hand-synced places — the SVG `fill`, the comment
+  block in `styles-otm/bike-parking.xml`, and `ENTRIES` in
+  `09_add_legend.py`. Only the SVG is load-bearing; the other two are
+  documentation, kept accurate so a mismatch is visible while editing.
+
 ## 2026-10-30 (2) — Rail-substitute bus routes removed
 
 - **The SF Muni bus routes that only substitute for rail service are no

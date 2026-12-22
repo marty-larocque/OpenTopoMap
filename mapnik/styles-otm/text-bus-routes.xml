@@ -17,7 +17,16 @@
      Placement is intentionally all-or-nothing per candidate position:
      allow-overlap stays at its default "false", so a number is drawn only
      where it genuinely fits. repeat-distance re-labels long routes
-     periodically rather than once per shape. The 511 feed carries one
+     periodically rather than once per shape.
+
+     Sizes/spacing were deliberately raised (z15: 10->13px, halo 1.5->2,
+     repeat-distance 300->170, minimum-path-length 70->40) to make the
+     numbers more prominent and more frequent, per an explicit ask. Note the
+     two pull against each other: a bigger label wins more collisions but
+     also blocks more of its neighbours, so raising size alone *reduces* the
+     count; the repeat-distance and minimum-path-length cuts are what buy
+     the density back. Street names are unaffected: this layer is referenced
+     after road-names-text, which therefore still places first. The 511 feed carries one
      shape per route *direction*, so most routes have two near-identical
      geometries; no SQL dedup is needed because the second one's labels
      collide with the first one's and are dropped.
@@ -27,18 +36,18 @@
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom14;
-		<TextSymbolizer fontset-name="sans-condensed-bold" size="8" fill="&color_bus_route_text;"
-			halo-radius="1.2" halo-fill="rgba(255,255,255,0.9)"
-			placement="line" repeat-distance="400" minimum-path-length="90"
+		<TextSymbolizer fontset-name="sans-condensed-bold" size="10" fill="&color_bus_route_text;"
+			halo-radius="1.6" halo-fill="rgba(255,255,255,0.95)"
+			placement="line" repeat-distance="250" minimum-path-length="60"
 			max-char-angle-delta="25" avoid-edges="true">[route_short_name]</TextSymbolizer>
 	</Rule>
 	<!-- zoom 15 and in -->
 	<Rule>
 		&maxscale_zoom15;
 		&minscale_zoom17;
-		<TextSymbolizer fontset-name="sans-condensed-bold" size="10" fill="&color_bus_route_text;"
-			halo-radius="1.5" halo-fill="rgba(255,255,255,0.9)"
-			placement="line" repeat-distance="300" minimum-path-length="70"
+		<TextSymbolizer fontset-name="sans-condensed-bold" size="13" fill="&color_bus_route_text;"
+			halo-radius="2" halo-fill="rgba(255,255,255,0.95)"
+			placement="line" repeat-distance="170" minimum-path-length="40"
 			max-char-angle-delta="25" avoid-edges="true">[route_short_name]</TextSymbolizer>
 	</Rule>
 </Style>
