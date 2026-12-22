@@ -42,6 +42,7 @@
 	<!-- CUSTOMIZATION: new. See ../CUSTOMIZATIONS.md -->
 	<!ENTITY bike-infrastructure SYSTEM "styles-otm/bike-infrastructure.xml">
 	<!ENTITY bike-routes SYSTEM "styles-otm/bike-routes.xml">
+	<!ENTITY bus-routes SYSTEM "styles-otm/bus-routes.xml">
 	<!ENTITY airports-casing SYSTEM "styles-otm/airports-casing.xml">
 	<!ENTITY airports-fill SYSTEM "styles-otm/airports-fill.xml">
 	<!ENTITY airports-poly SYSTEM "styles-otm/airports-poly.xml">
@@ -132,6 +133,7 @@
 	&passenger-rail;
 	&bike-infrastructure;
 	&bike-routes;
+	&bus-routes;
 	&airports-casing;
 	&airports-fill;
 	&airports-poly;
@@ -464,7 +466,12 @@
 	<Layer name="bike-infrastructure">
 		<StyleName>bike-infrastructure</StyleName>
 		<Datasource>
-			<Parameter name="table">(SELECT way, CASE WHEN highway = 'cycleway' OR cycleway = 'track' OR "cycleway:left" = 'track' OR "cycleway:right" = 'track' OR "cycleway:both" = 'track' OR (highway IN ('path','footway','bridleway') AND bicycle = 'designated') THEN 'dedicated' WHEN cycleway IN ('lane','shared_lane') OR "cycleway:left" IN ('lane','shared_lane') OR "cycleway:right" IN ('lane','shared_lane') OR "cycleway:both" IN ('lane','shared_lane') OR bicycle IN ('designated','yes') THEN 'shared' ELSE NULL END AS bike_class FROM planet_osm_line WHERE highway = 'cycleway' OR cycleway IS NOT NULL OR "cycleway:left" IS NOT NULL OR "cycleway:right" IS NOT NULL OR "cycleway:both" IS NOT NULL OR bicycle IS NOT NULL) AS bike_infra WHERE bike_class IS NOT NULL </Parameter>
+			<!-- NOTE: the bike_class filter has to be nested inside the
+			     outermost parens, not appended after "AS bike_infra": mapnik's
+			     postgis plugin appends its own bbox "WHERE way && ..." directly
+			     after whatever we give it, assuming (correctly, everywhere else
+			     in this file) that our string doesn't already end in a WHERE. -->
+			<Parameter name="table">(SELECT * FROM (SELECT way, CASE WHEN highway = 'cycleway' OR cycleway = 'track' OR "cycleway:left" = 'track' OR "cycleway:right" = 'track' OR "cycleway:both" = 'track' OR (highway IN ('path','footway','bridleway') AND bicycle = 'designated') THEN 'dedicated' WHEN cycleway IN ('lane','shared_lane') OR "cycleway:left" IN ('lane','shared_lane') OR "cycleway:right" IN ('lane','shared_lane') OR "cycleway:both" IN ('lane','shared_lane') OR bicycle IN ('designated','yes') THEN 'shared' ELSE NULL END AS bike_class FROM planet_osm_line WHERE highway = 'cycleway' OR cycleway IS NOT NULL OR "cycleway:left" IS NOT NULL OR "cycleway:right" IS NOT NULL OR "cycleway:both" IS NOT NULL OR bicycle IS NOT NULL) sub WHERE bike_class IS NOT NULL) AS bike_infra </Parameter>
 			<Parameter name="dbname">gis</Parameter>
 			&postgis-settings;
 		</Datasource>
@@ -477,6 +484,18 @@
 		<StyleName>bike-routes</StyleName>
 		<Datasource>
 			<Parameter name="table">(SELECT geom, routes FROM route_ways WHERE routes ~ 'bicycle') AS bike_routes </Parameter>
+			<Parameter name="dbname">gis</Parameter>
+			&postgis-settings;
+		</Datasource>
+	</Layer>
+
+	<!-- CUSTOMIZATION: new layer. GTFS bus route shapes (511.org regional
+	     feed), imported via ogr2ogr into its own table — see
+	     styles-otm/bus-routes.xml and ../CUSTOMIZATIONS.md -->
+	<Layer name="bus-routes">
+		<StyleName>bus-routes</StyleName>
+		<Datasource>
+			<Parameter name="table">(SELECT way, route_id, route_short_name FROM gtfs_bus_routes) AS bus_routes </Parameter>
 			<Parameter name="dbname">gis</Parameter>
 			&postgis-settings;
 		</Datasource>

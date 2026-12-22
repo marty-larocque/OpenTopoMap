@@ -65,3 +65,6 @@
 <!ENTITY color_bike_dedicated "#0066cc">
 <!ENTITY color_bike_shared "#00b3b3">
 <!ENTITY color_bike_route "#8e44ad">
+
+<!-- CUSTOMIZATION: GTFS bus routes (511.org regional feed). See ../../../CUSTOMIZATIONS.md -->
+<!ENTITY color_bus_route "#ff7f00">

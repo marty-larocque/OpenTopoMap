@@ -1,0 +1,28 @@
+<!-- CUSTOMIZATION: new file. Bus route shapes from GTFS (511.org regional
+     feed, all Bay Area operators in one download with a free API token) —
+     not from OSM at all. OSM's own route=bus relations exist but are
+     inconsistently maintained/incomplete compared to agencies' official
+     schedule data, so this uses GTFS directly instead, per an explicit ask.
+     One low-opacity orange line per (route, shape) — deliberately low
+     opacity so segments shared by multiple overlapping routes read as
+     visually "busier" without any actual frequency computation yet (that's
+     a later step: computing trips-per-hour from stop_times.txt and using
+     it to drive width/color instead of this flat treatment). All routes,
+     all agencies, one color for now — see ../../../CUSTOMIZATIONS.md -->
+<Style name="bus-routes">
+	<Rule>
+		&maxscale_zoom12;
+		&minscale_zoom13;
+		<LineSymbolizer stroke="&color_bus_route;" stroke-width="1" stroke-opacity="0.35" />
+	</Rule>
+	<Rule>
+		&maxscale_zoom14;
+		&minscale_zoom14;
+		<LineSymbolizer stroke="&color_bus_route;" stroke-width="1.5" stroke-opacity="0.4" />
+	</Rule>
+	<Rule>
+		&maxscale_zoom15;
+		&minscale_zoom17;
+		<LineSymbolizer stroke="&color_bus_route;" stroke-width="2" stroke-opacity="0.4" />
+	</Rule>
+</Style>
