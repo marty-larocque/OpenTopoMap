@@ -8,6 +8,58 @@ pointing back here.
 
 Branch: `custom-style` (off `master`, which tracks upstream).
 
+## 2026-10-30 (5) — Secure bike parking icons made actually visible
+
+Follow-up to (3) below, from user report: "I don't see any on the maps."
+They were right, and the first two explanations were both wrong.
+
+- **They were drawing all along.** Established by diffing two renders of the
+  same window with and without the `bike-parking` layer: 628 pixels
+  differed. Magnifying the real render 3x showed the amber and gray glyphs
+  sitting exactly where they should, at Palo Alto Caltrain. The problem was
+  purely **size**: 14px at 300 DPI is 1.2mm, which is simply not findable on
+  a 36x44in sheet.
+- Two wrong diagnoses worth recording so they are not re-tried:
+  - *Not a missing/unresolvable symbol path.* Mapnik raises at `load_map`
+    time on a missing symbol file (confirmed by accidentally triggering it
+    with a bad path in a scratch test), so a clean load already proved the
+    SVGs were found.
+  - *Not collision, initially.* A/B rendering with `allow-overlap` flipped
+    produced identical output at 14px. Counting exact icon-color pixels was
+    also a dead end: antialiasing over textured hillshade leaves almost no
+    pixels at the pure fill value, and `#2f7d32`/`#707070` collide with
+    forest and urban grays anyway. The with/without-layer diff is the
+    reliable instrument here.
+- **Fix: `transform="scale(1.9)"`** on all four PointSymbolizers, giving
+  ~27px (~2.3mm), matching the legend swatch. Verified mapnik scales the
+  image *about the point* (bbox midpoint stays on the feature), so the icon
+  is not offset by half the enlargement.
+- **Enlarging them then exposed a real collision problem.** At 27-34px the
+  branded icons at Palo Alto Caltrain vanished entirely while three isolated
+  gray ones blocks away survived — the worst possible outcome. Causes ruled
+  out in order:
+  - Not this layer's own crowding, and **not feature order**: adding a
+    priority `ORDER BY` to the Layer SQL changed the output not at all.
+  - It is the **shared collision detector**. The POI symbol layers drawing
+    before `bike-parking` (index 52 of 68) have already claimed the space
+    around a busy station, and an enlarged icon no longer fits the gaps a
+    14px one did.
+  - Fixed with `allow-overlap="true" ignore-placement="true"` — the same
+    trade-off and the same conclusion as `public-lands-text` in 2026-09-03
+    (6): a facility with no icon is worse than an icon on top of a POI dot.
+    `ignore-placement` means making these visible costs no other layer its
+    labels.
+- The `ORDER BY` was kept but **its purpose changed**: under
+  `allow-overlap="true"` it no longer decides who appears, only paint order,
+  so it is now `DESC` by priority to paint branded icons *over* generic gray
+  ones. Documented as such in `opentopomap.xml` so the next reader does not
+  assume it is doing collision work.
+- Scale settled at 1.9 rather than 2.4 as a balance: 2.4 was unmistakable
+  but visibly stacked icons where several distinct facilities sit within a
+  block of each other (3 BikeLink banks at Palo Alto). Raising the view's
+  dedup radius instead was considered and rejected — merging genuinely
+  distinct facilities is a correctness loss, where overlap is only cosmetic.
+
 ## 2026-10-30 (4) — Second map (sfbay), scale bars, louder bus numbers
 
 - **Bus route numbers made more prominent and more frequent**

@@ -754,11 +754,22 @@
 	     secure_bike_parking view (scripts/entrypoint.sh), which unions the
 	     scraped operator data with OSM's generic secure parking and
 	     deduplicates across the three sources. See that view's comment for
-	     the dedup rules and styles-otm/bike-parking.xml for the classes. -->
+	     the dedup rules and styles-otm/bike-parking.xml for the classes.
+
+	     The ORDER BY controls paint order. These icons are drawn with
+	     allow-overlap="true" (see the style file for why), so overlapping
+	     ones all draw and the last one drawn ends up on top. Ordering
+	     DESC by priority therefore paints the branded BikeLink/Bike Hub
+	     icons over generic gray "other secure" ones rather than under
+	     them. It does NOT affect which icons appear: tried first as an
+	     ASC priority order to win collisions back under
+	     allow-overlap="false", and it made no difference, because the
+	     suppression was coming from other layers' symbols, not from
+	     this layer's own feature order. -->
 	<Layer name="bike-parking">
 		<StyleName>bike-parking</StyleName>
 		<Datasource>
-			<Parameter name="table">(SELECT way, facility_class FROM secure_bike_parking) AS bike_parking</Parameter>
+			<Parameter name="table">(SELECT way, facility_class FROM secure_bike_parking ORDER BY CASE facility_class WHEN 'bikehub_valet' THEN 1 WHEN 'bikehub' THEN 2 WHEN 'bikelink' THEN 3 ELSE 4 END DESC) AS bike_parking</Parameter>
 			<Parameter name="dbname">gis</Parameter>
 			&postgis-settings;
 		</Datasource>
