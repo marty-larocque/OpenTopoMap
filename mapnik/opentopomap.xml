@@ -623,16 +623,20 @@
 			     and drawing a "shared" bike line the entire length of the
 			     Caltrain corridor, directly on top of the red passenger-rail
 			     line.
-			     NOTE 3: cycleway(:left/right/both)='lane' counts as
-			     "dedicated" (dark green), not "shared" — a painted bike lane
-			     is still dedicated space, even though not physically
-			     separated. "shared" (light green) is now only
-			     cycleway(:left/right/both)='shared_lane' (a sharrow — a
-			     shared-use lane marking, no dedicated space at all) or
-			     bicycle IN ('designated','yes') with no cycleway tag at all
-			     (legally open to bikes, no markings whatsoever). See
-			     ../CUSTOMIZATIONS.md -->
-			<Parameter name="table">(SELECT * FROM (SELECT way, CASE WHEN highway = 'cycleway' OR cycleway = 'track' OR "cycleway:left" = 'track' OR "cycleway:right" = 'track' OR "cycleway:both" = 'track' OR cycleway = 'lane' OR "cycleway:left" = 'lane' OR "cycleway:right" = 'lane' OR "cycleway:both" = 'lane' OR (highway IN ('path','footway','bridleway') AND bicycle = 'designated') THEN 'dedicated' WHEN cycleway = 'shared_lane' OR "cycleway:left" = 'shared_lane' OR "cycleway:right" = 'shared_lane' OR "cycleway:both" = 'shared_lane' OR bicycle IN ('designated','yes') THEN 'shared' ELSE NULL END AS bike_class FROM planet_osm_line WHERE osm_id > 0 AND (highway = 'cycleway' OR cycleway IS NOT NULL OR "cycleway:left" IS NOT NULL OR "cycleway:right" IS NOT NULL OR "cycleway:both" IS NOT NULL OR bicycle IS NOT NULL)) sub WHERE bike_class IS NOT NULL) AS bike_infra </Parameter>
+			     NOTE 3: three-way classification now (see
+			     styles-otm/bike-infrastructure.xml). cycleway(:left/right/
+			     both)='lane' counts as "dedicated" (dark green) — a
+			     painted bike lane is still dedicated space, even though
+			     not physically separated. "shared" (light green) is only
+			     an actual sharrow (cycleway(:left/right/both)=
+			     'shared_lane' — paint on the pavement, but no dedicated
+			     space). bicycle IN ('designated','yes') with no cycleway
+			     tag at all — no pavement marking whatsoever, just a legal
+			     designation — is "signed" and styled the same purple as
+			     bike-routes.xml's named/signed routes, since that's what
+			     it functionally is: cyclists find out about it from a
+			     sign, not from paint. See ../CUSTOMIZATIONS.md -->
+			<Parameter name="table">(SELECT * FROM (SELECT way, CASE WHEN highway = 'cycleway' OR cycleway = 'track' OR "cycleway:left" = 'track' OR "cycleway:right" = 'track' OR "cycleway:both" = 'track' OR cycleway = 'lane' OR "cycleway:left" = 'lane' OR "cycleway:right" = 'lane' OR "cycleway:both" = 'lane' OR (highway IN ('path','footway','bridleway') AND bicycle = 'designated') THEN 'dedicated' WHEN cycleway = 'shared_lane' OR "cycleway:left" = 'shared_lane' OR "cycleway:right" = 'shared_lane' OR "cycleway:both" = 'shared_lane' THEN 'shared' WHEN bicycle IN ('designated','yes') THEN 'signed' ELSE NULL END AS bike_class FROM planet_osm_line WHERE osm_id > 0 AND (highway = 'cycleway' OR cycleway IS NOT NULL OR "cycleway:left" IS NOT NULL OR "cycleway:right" IS NOT NULL OR "cycleway:both" IS NOT NULL OR bicycle IS NOT NULL)) sub WHERE bike_class IS NOT NULL) AS bike_infra </Parameter>
 			<Parameter name="dbname">gis</Parameter>
 			&postgis-settings;
 		</Datasource>

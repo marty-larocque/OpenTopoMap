@@ -8,6 +8,30 @@ pointing back here.
 
 Branch: `custom-style` (off `master`, which tracks upstream).
 
+## 2026-09-03 (4) — Third bike_class: "signed" (legal-only designation), styled as a route
+
+- **`bicycle IN ('designated','yes')` with no cycleway tag split out of
+  "shared" into a new third `bike_class`, "signed"** (`opentopomap.xml`'s
+  `bike-infrastructure` Layer SQL, `styles-otm/bike-infrastructure.xml`):
+  per an explicit ask — a way that's only legally designated for bikes,
+  with no paint on the pavement at all, isn't really "shared" in the same
+  sense as a sharrow (paint, but no dedicated space); it's closer to a
+  named/signed route (you find out about it from a sign, not from
+  markings on the road). Styled identically to `bike-routes.xml` (same
+  `&color_bike_route;` purple, same dasharray per zoom tier) rather than
+  getting its own color, since that's what it functionally is — even
+  though the underlying OSM data is completely different (a way tag here,
+  vs. a `route=bicycle` relation for `bike-routes.xml`). "shared" (light
+  green) is now *only* an actual sharrow
+  (`cycleway(:left/:right/:both)='shared_lane'`). No change needed to
+  `routes.lua`'s `has_bike_infra()` — it already treated
+  `bicycle IN ('designated','yes')` as "has infra" regardless of which
+  bucket, so a way in the new "signed" bucket still correctly suppresses
+  its own route-relation membership if it's also part of a named route
+  (avoiding two purple lines on the same way). Verified via a re-render
+  crop at Point Bonita (Marin Headlands): a bicycle=designated fire road
+  now renders purple/dashed instead of light green solid.
+
 ## 2026-09-03 (3) — cycleway=lane reclassified as dedicated, legend cleanup
 
 - **`cycleway(:left/:right/:both)=lane` moved from "shared" to "dedicated"**

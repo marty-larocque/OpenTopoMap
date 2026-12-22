@@ -3,17 +3,28 @@
      named/signed route (see bike-routes.xml for that, a completely
      different kind of OSM data: relations, not way tags — see
      ../../../CUSTOMIZATIONS.md for the full explanation of the
-     distinction). "dedicated" = has its own dedicated space, whether or
-     not physically separated (highway=cycleway, cycleway(:left/:right/
-     :both)=track *or* =lane, or a path/footway/bridleway with
-     bicycle=designated — a painted bike lane still counts, it's not
-     shared road space even though there's no physical barrier). "shared"
-     = no dedicated space at all: a sharrow (cycleway(:left/:right/
-     :both)=shared_lane) or bare legal permission with no markings
-     (bicycle=yes/designated on an ordinary road with no cycleway tag).
-     Both solid (was dashed teal for "shared" — a solid/dashed distinction
-     reads as "certain vs. uncertain", not useful here; color alone
-     carries the dedicated/shared distinction).
+     distinction). Three classes:
+     - "dedicated" (dark green, solid) = has its own dedicated space,
+       whether or not physically separated (highway=cycleway,
+       cycleway(:left/:right/:both)=track *or* =lane, or a path/footway/
+       bridleway with bicycle=designated — a painted bike lane still
+       counts, it's not shared road space even though there's no
+       physical barrier).
+     - "shared" (light green, solid) = a sharrow — paint on the pavement
+       (cycleway(:left/:right/:both)=shared_lane), but no dedicated space
+       at all; cyclists and cars occupy the same lane.
+     - "signed" (purple, dashed) = bicycle IN ('designated','yes') with
+       no cycleway tag whatsoever — no pavement marking at all, just a
+       legal designation. Styled identically to bike-routes.xml's named/
+       signed routes (same color, same dasharray) rather than getting its
+       own color, since it's functionally the same thing from a cyclist's
+       point of view: you find out this is a bike route from a sign, not
+       from paint on the road. (It's still a separate `bike_class` value
+       from an actual route_ways relation — this is a way-tag signal, not
+       an OSM route relation — they just happen to render the same way.)
+     Dedicated/shared are solid (was dashed teal for "shared" — a solid/
+     dashed distinction reads as "certain vs. uncertain" between those
+     two, which isn't useful; color alone carries that distinction).
 
      No lateral offset — tried offsetting this + bus-routes.xml in
      opposite directions so a "shared"-class way and a same-road bus route
@@ -57,5 +68,26 @@
 		&minscale_zoom17;
 		<Filter>[bike_class] = 'shared'</Filter>
 		<LineSymbolizer stroke="&color_bike_shared;" stroke-width="1.6" stroke-opacity="0.8" />
+	</Rule>
+
+	<!-- "signed" — matches bike-routes.xml's styling exactly (color,
+	     width, opacity, dasharray per zoom tier), see the top-of-file note. -->
+	<Rule>
+		&maxscale_zoom12;
+		&minscale_zoom13;
+		<Filter>[bike_class] = 'signed'</Filter>
+		<LineSymbolizer stroke="&color_bike_route;" stroke-width="1.5" stroke-opacity="0.7" stroke-dasharray="6,4" />
+	</Rule>
+	<Rule>
+		&maxscale_zoom14;
+		&minscale_zoom14;
+		<Filter>[bike_class] = 'signed'</Filter>
+		<LineSymbolizer stroke="&color_bike_route;" stroke-width="2" stroke-opacity="0.7" stroke-dasharray="7,4" />
+	</Rule>
+	<Rule>
+		&maxscale_zoom15;
+		&minscale_zoom17;
+		<Filter>[bike_class] = 'signed'</Filter>
+		<LineSymbolizer stroke="&color_bike_route;" stroke-width="2.5" stroke-opacity="0.7" stroke-dasharray="8,4" />
 	</Rule>
 </Style>

@@ -12,8 +12,13 @@
      way itself qualifies as bike-infrastructure. Without that, a route
      relation whose ways are already tagged as infra would draw two lines
      directly on top of each other. A route is still shown wherever it runs
-     over a plain way with no infra tag, which is the common case. See
-     ../../../CUSTOMIZATIONS.md -->
+     over a plain way with no infra tag, which is the common case.
+     bike-infrastructure.xml's "signed" bike_class (bicycle=yes/designated
+     with no cycleway tag — a way-level legal designation, not a route
+     relation) is styled identically to this, for the same reason: it's
+     conceptually the same "you find out from a sign, not from paint"
+     category, even though the underlying OSM data is completely
+     different. See ../../../CUSTOMIZATIONS.md -->
 <Style name="bike-routes">
 	<Rule>
 		&maxscale_zoom12;
