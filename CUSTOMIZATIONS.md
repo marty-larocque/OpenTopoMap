@@ -8,6 +8,45 @@ pointing back here.
 
 Branch: `custom-style` (off `master`, which tracks upstream).
 
+## 2026-10-30 (6) — sfbay panned west, bike parking icons boxed
+
+- **`MAP_sfbay` shifted 0.121091 deg (20% of its width) west**, to
+  -122.681091 .. -122.075636, trading East Bay for Marin per an explicit
+  ask. Gained: Mt Tamalpais, Stinson Beach, more of the Marin coast. Lost:
+  Walnut Creek and Concord. Still in: all of SF (unchanged - the shift does
+  not approach either SF edge), Sausalito, Mill Valley, Tiburon, San Rafael,
+  Richmond, Berkeley, Oakland, Alameda, Orinda, San Leandro. Still out:
+  Bolinas, Novato.
+  - **A pure longitude shift is free with respect to the shared scale**:
+    east-west extent in mercator depends only on the longitude *difference*,
+    which is unchanged, so m/px is identical and the two maps still share a
+    scale. This is worth knowing because panning north/south is NOT free the
+    same way - mercator y is nonlinear in latitude, so moving a north or
+    south edge changes the vertical extent and needs the opposite edge
+    re-solved.
+  - `BBOX_*` (the data-prep union) widened west to -122.681091 and its east
+    edge fell back to peninsula's -122.05. Hillshade/relief (05) and
+    contours (06) regenerated; the OSM extract (-122.85) and the SRTM W123
+    tiles already covered the new west edge, and the surviving water polygon
+    reaches -123.75, so steps 1, 2 and 4 were untouched.
+- **Secure bike parking icons are now boxed**: a square outlined in the
+  class color with the same glyph, same color, inside it, on a white fill.
+  - **Why white fill and not `none`**, which is the one judgement call here:
+    over hillshade and dense urban fill an unfilled outline leaves the
+    colored glyph nearly unreadable, and a filled "P" box is the
+    conventional cartographic treatment regardless.
+  - Layout keeps the 14x14 canvas so the style's scale factor stays
+    comparable to the unboxed version: a 12.8px box inset 0.6px (so the
+    1.2px stroke is not clipped at the canvas edge), glyph scaled 0.72 and
+    centered, leaving ~1px of gap.
+  - **Size: 30% smaller than the previous symbol**, per the ask -
+    14 * 1.9 * 0.7 = 18.6px, hence `transform="scale(1.33)"`. Verified at
+    render time: 19x19px of ink, bbox centre exactly on the feature point.
+    Net effect is a *smaller* mark than the 27px unboxed glyph, but the box
+    outline gives it a hard edge against the map that the bare glyph lacked,
+    and it overlaps neighbours less (~75m of ground footprint against
+    ~108m).
+
 ## 2026-10-30 (5) — Secure bike parking icons made actually visible
 
 Follow-up to (3) below, from user report: "I don't see any on the maps."

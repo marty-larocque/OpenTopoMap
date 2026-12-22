@@ -20,14 +20,20 @@
      here) are deliberately not shown at all — this layer is about secure
      storage, not bike parking in general.
 
-     transform="scale(1.9)" renders the 14px icons at ~27px. They were
-     shipped at native 14px first and were effectively invisible on the
+     Sizing history, because the number is not arbitrary. The icons were
+     shipped first at native 14px and were effectively invisible on the
      finished print: 14px at 300 DPI is 1.2mm. They WERE drawing correctly
-     (confirmed by diffing renders with and without this layer: 628 pixels
-     differed), just far too small to find. 1.9 lands ~2.3mm, which also
-     matches the legend swatch size. Verified that mapnik scales the image
-     about the point, so the icon stays centred on the facility rather than
-     being offset by half the enlargement.
+     all along (confirmed by diffing renders with and without this layer:
+     628 pixels differed), just far too small to find. They went to
+     scale(1.9) = ~27px, then the glyph was boxed and the whole box asked to
+     be 30% smaller than that symbol: 14 * 1.9 * 0.7 = 18.6px, hence
+     scale(1.33) on the 14px canvas. That is ~1.6mm at 300 DPI, smaller than
+     the unboxed 27px version, but the box outline gives it a hard edge
+     against the map that the bare glyph did not have.
+
+     Verified that mapnik scales the image about the point, so the icon
+     stays centred on the facility rather than being offset by half the
+     enlargement.
 
      allow-overlap="true" + ignore-placement="true" is deliberate and was
      arrived at by measurement, not preference. With the default
@@ -38,7 +44,7 @@
      feature order (adding a priority ORDER BY to the Layer SQL changed
      nothing) but the shared collision detector: the POI symbol layers that
      draw before this one have already claimed the space around a busy
-     station, and a 27px icon no longer fits in the gaps a 14px one did.
+     station, and an enlarged icon no longer fits in the gaps a 14px one did.
      Same trade-off, and the same conclusion, as the allow-overlap="true" on
      public-lands-text (see CUSTOMIZATIONS.md 2026-09-03 (6)): a facility
      with no icon at all is a worse outcome than an icon sitting on a POI
@@ -46,10 +52,12 @@
      anything drawn after them, so making them visible does not cost other
      layers their labels.
 
-     Consequence to be aware of: icons can now overlap each other in tight
+     Consequence to be aware of: icons can overlap each other in tight
      clusters. The secure_bike_parking view's ~40m dedup limits that, and
      the Layer SQL draws the branded classes last so they land on top of
-     generic gray ones rather than under them.
+     generic gray ones rather than under them. The boxed icons overlap less
+     than the 27px unboxed ones did simply by being smaller (~18.6px is
+     ~75m on the ground here, against ~108m before).
 
      Colors are duplicated in symbols-otm/bicycle_parking_*.svg (the actual
      fill) and in scripts/09_add_legend.py (the legend swatch). Changing one
@@ -70,24 +78,24 @@
 		&maxscale_zoom13;
 		&minscale_zoom17;
 		<Filter>[facility_class] = 'bikehub_valet'</Filter>
-		<PointSymbolizer file="symbols-otm/bicycle_parking_bikehub_valet.svg" allow-overlap="true" ignore-placement="true" transform="scale(1.9)"/>
+		<PointSymbolizer file="symbols-otm/bicycle_parking_bikehub_valet.svg" allow-overlap="true" ignore-placement="true" transform="scale(1.33)"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom13;
 		&minscale_zoom17;
 		<Filter>[facility_class] = 'bikehub'</Filter>
-		<PointSymbolizer file="symbols-otm/bicycle_parking_bikehub.svg" allow-overlap="true" ignore-placement="true" transform="scale(1.9)"/>
+		<PointSymbolizer file="symbols-otm/bicycle_parking_bikehub.svg" allow-overlap="true" ignore-placement="true" transform="scale(1.33)"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom13;
 		&minscale_zoom17;
 		<Filter>[facility_class] = 'bikelink'</Filter>
-		<PointSymbolizer file="symbols-otm/bicycle_parking_bikelink.svg" allow-overlap="true" ignore-placement="true" transform="scale(1.9)"/>
+		<PointSymbolizer file="symbols-otm/bicycle_parking_bikelink.svg" allow-overlap="true" ignore-placement="true" transform="scale(1.33)"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom13;
 		&minscale_zoom17;
 		<Filter>[facility_class] = 'other_secure'</Filter>
-		<PointSymbolizer file="symbols-otm/bicycle_parking_secure.svg" allow-overlap="true" ignore-placement="true" transform="scale(1.9)"/>
+		<PointSymbolizer file="symbols-otm/bicycle_parking_secure.svg" allow-overlap="true" ignore-placement="true" transform="scale(1.33)"/>
 	</Rule>
 </Style>
