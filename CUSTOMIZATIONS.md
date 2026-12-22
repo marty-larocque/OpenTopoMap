@@ -8,6 +8,40 @@ pointing back here.
 
 Branch: `custom-style` (off `master`, which tracks upstream).
 
+## 2026-09-02 — Bike infra recolored, Caltrain cyan-line bug fixed
+
+- **Bike infrastructure recolored** (`inc/entities.xml.inc`): dedicated
+  (`&color_bike_dedicated;`) changed from blue `#0066cc` to dark green
+  `#1a5c1a`; shared (`&color_bike_shared;`) changed from cyan-teal `#00b3b3`
+  to light green `#8fce6a`. Supersedes the "solid blue"/"dashed teal"
+  description in the entry below. Named bike routes stay purple
+  (`&color_bike_route;`, unchanged) and are drawn as a separate layer on top
+  of the infrastructure line where a route happens to run along infra —
+  both are meaningful (one says "this pavement has a bike facility", the
+  other says "this is also a signed route") and are expected to overlap.
+- **Caltrain corridor had a phantom cyan line drawn its full length**
+  (`opentopomap.xml`, `bike-infrastructure` layer SQL): root cause was a
+  previously-undocumented osm2pgsql *classic*-backend behavior — because
+  `route` is an imported column (`osm2pgsql/opentopomap.style`), the classic
+  backend synthesizes extra `planet_osm_line` rows for `type=route`
+  relations, one per relation, with `osm_id = -relation_id` (negative). This
+  is the same mechanism upstream's own `ferry-routes` layer already relies
+  on, just never previously interacting badly with anything else. Caltrain's
+  route relation carries `bicycle=yes` (standard PT tagging — "bikes allowed
+  on board", not "this is a bike facility"), which matched the
+  bike-infrastructure query's `bicycle IN ('designated','yes')` "shared"
+  condition, drawing a shared-bike-colored line down the entire synthesized
+  relation geometry — i.e. the whole Caltrain line. Fixed by adding
+  `osm_id > 0` to the query's `WHERE`, excluding all synthetic route-relation
+  rows from this layer (real ways always have positive `osm_id`). Verified:
+  a scoped count of legitimate bike-infra ways within 15m of the Caltrain
+  corridor stayed at 361 after the fix (only the one bogus negative-`osm_id`
+  row was excluded), and a re-render's Millbrae/SFO crop confirmed the line
+  is gone. General lesson: any query against `planet_osm_*` that filters on
+  an imported relation-only tag (like `route`, or anything else opted into
+  via the `.style` file) should exclude `osm_id < 0` unless it specifically
+  wants that relation-synthesis behavior, the way `ferry-routes` does.
+
 ## 2026-09-02 — Bike/bus routes, label z-order, and a new data source (GTFS)
 
 - **Label z-order fixed**: `station-labels`/`stations` layer moved to the
