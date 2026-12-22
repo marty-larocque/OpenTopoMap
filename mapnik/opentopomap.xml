@@ -30,6 +30,8 @@
 	<!ENTITY cliffs SYSTEM "styles-otm/cliffs.xml">
 	<!ENTITY buildings SYSTEM "styles-otm/buildings.xml">
 	<!ENTITY areas SYSTEM "styles-otm/areas.xml">
+	<!-- CUSTOMIZATION: new. See ../CUSTOMIZATIONS.md -->
+	<!ENTITY public-lands-border SYSTEM "styles-otm/public-lands-border.xml">
 	<!ENTITY contours SYSTEM "styles-otm/contours.xml">
 	<!ENTITY borders-lowzoom SYSTEM "styles-otm/borders-lowzoom.xml">
 	<!ENTITY borders SYSTEM "styles-otm/borders.xml">
@@ -123,6 +125,7 @@
 	&cliffs;
 	&buildings;
 	&areas;
+	&public-lands-border;
 	&contours;
 	&borders-lowzoom;
 	&borders;
@@ -324,6 +327,24 @@
 			     usefully split federal vs. regional/state vs. everything
 			     else). See ../CUSTOMIZATIONS.md -->
 			<Parameter name="table">(SELECT way,landuse,leisure,boundary,way_area, CASE WHEN operator ILIKE '%national park service%' OR operator ILIKE '%fish and wildlife service%' OR operator ILIKE '%bureau of land management%' OR operator ILIKE '%forest service%' THEN 'federal' WHEN operator ILIKE '%midpeninsula regional open space%' OR operator ILIKE '%department of parks and recreation%' OR operator ILIKE '%regional park district%' OR operator ILIKE '%department of fish and%' THEN 'regional' ELSE 'local' END AS land_class FROM planet_osm_polygon WHERE (landuse IS NOT NULL) OR (leisure IS NOT NULL) OR (boundary IN ('protected_area','national_park'))) AS area </Parameter>
+			<Parameter name="dbname">gis</Parameter>
+			&postgis-settings;
+		</Datasource>
+	</Layer>
+
+	<!-- CUSTOMIZATION: new layer. Same polygons as "areas" above, reduced to
+	     just their exterior ring so the border can be offset inward instead
+	     of centered — see styles-otm/public-lands-border.xml for the full
+	     explanation and ../CUSTOMIZATIONS.md. ST_ForcePolygonCCW normalizes
+	     winding order so a positive Mapnik LineSymbolizer offset reliably
+	     means "toward the interior" for every polygon, regardless of how
+	     the source data happened to wind. Positioned immediately after
+	     "areas" so the border draws on top of every public-land fill
+	     (its own and neighboring ones) but nothing drawn later. -->
+	<Layer name="public-lands-border">
+		<StyleName>public-lands-border</StyleName>
+		<Datasource>
+			<Parameter name="table">(SELECT ST_ExteriorRing(ST_ForcePolygonCCW((ST_Dump(way)).geom)) AS way, way_area, leisure, boundary, land_class FROM (SELECT way, way_area, leisure, boundary, CASE WHEN operator ILIKE '%national park service%' OR operator ILIKE '%fish and wildlife service%' OR operator ILIKE '%bureau of land management%' OR operator ILIKE '%forest service%' THEN 'federal' WHEN operator ILIKE '%midpeninsula regional open space%' OR operator ILIKE '%department of parks and recreation%' OR operator ILIKE '%regional park district%' OR operator ILIKE '%department of fish and%' THEN 'regional' ELSE 'local' END AS land_class FROM planet_osm_polygon WHERE (landuse IS NOT NULL) OR (leisure IS NOT NULL) OR (boundary IN ('protected_area','national_park'))) sub) AS area_border </Parameter>
 			<Parameter name="dbname">gis</Parameter>
 			&postgis-settings;
 		</Datasource>

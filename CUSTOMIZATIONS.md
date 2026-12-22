@@ -8,6 +8,69 @@ pointing back here.
 
 Branch: `custom-style` (off `master`, which tracks upstream).
 
+## 2026-09-02 — Solid bike infra, route/infra overlap suppression, parallel offsets, inset land borders
+
+- **Bike infrastructure lines now solid** (`styles-otm/bike-infrastructure.xml`):
+  "shared" was dashed teal; dash vs. solid was reading as "uncertain vs.
+  certain" when the actual distinction (dedicated/shared) is already
+  carried by color. Both classes solid now.
+- **Named bike routes no longer double-draw over their own infrastructure**
+  (`osm2pgsql/routes.lua`, new `has_bike_infra()`): a route=bicycle relation
+  can run over a way that's *also* tagged as dedicated/shared
+  infrastructure (mirrors the exact CASE logic in
+  `bike-infrastructure.xml`'s Layer SQL) — previously both layers drew a
+  line on that same geometry. Fixed at the way level, in Lua, before the
+  row ever reaches `route_ways`: `process_way` now drops a way's
+  contribution to a relation's `routes`/`refs`/`names`/etc. lists when
+  `info.route == 'bicycle'` and the way itself qualifies as infrastructure;
+  if that empties the list entirely (no other route survives, e.g. no rail
+  route on the same way), the row isn't added at all. Verified via SQL: a
+  join of `route_ways` (bicycle) against `planet_osm_line` on matching
+  `osm_id`/`way_id` with the infra CASE conditions repeated returns 0 rows.
+  Deliberately way-level, not a spatial/buffered join against nearby-but-
+  distinct ways — that's the precise definition of "this is literally the
+  same line drawn twice," and avoids an expensive `ST_Union`/`ST_Difference`
+  over tens of thousands of ways. A route running alongside (not on) a
+  separate physical cycletrack way still shows both — that's two adjacent
+  lines, not one doubled line, and arguably useful information (route
+  exists, but so does separate infra).
+- **Parallel offset where a bus route and a "shared" bike lane share a
+  road** (`styles-otm/bike-infrastructure.xml`, `styles-otm/bus-routes.xml`):
+  both "shared" bike infra and GTFS bus shapes are typically drawn on a
+  road's own centerline (no separate geometry), so they'd previously stroke
+  directly on top of each other. Mapnik's `LineSymbolizer offset` attribute
+  (perpendicular shift in px, positive = left of the line's own digitised
+  direction) now pushes bike infra to one side (negative, scaled from -1.5
+  at z12-13 to -2.5 at z15-17) and bus routes to the other (positive, same
+  magnitudes) — wherever both exist they read as two parallel lines instead
+  of a blended one. Applied to "dedicated" bike infra too, for consistency,
+  though it's usually a separate way already.
+- **Public-land borders no longer double up at shared edges**
+  (`styles-otm/areas.xml`, new `styles-otm/public-lands-border.xml`,
+  `opentopomap.xml`): previously a 5px stroke centered on each polygon's
+  own boundary, so two adjacent polygons of different `land_class` (e.g. a
+  federal park next to a regional one) each contributed a centered stroke
+  along the *same* shared line — half of each stroke bled onto the
+  neighboring polygon, and the two overlapped into one thick blob with
+  neither color clearly winning. Fixed by moving the border into its own
+  layer, normalizing every polygon's exterior ring to counter-clockwise
+  (`ST_ForcePolygonCCW`) and drawing it with `LineSymbolizer offset="2.5"`
+  (half the stroke width) — for a CCW ring, walking it forward always has
+  the polygon's interior on the left, a standard geometric fact independent
+  of this data, so a positive offset reliably pushes the *entire* stroke
+  width inside the polygon, starting at the true boundary and going inward,
+  instead of straddling it. `areas.xml` now does fill only. Verified two
+  ways: (1) computationally — `ST_OffsetCurve(ring, 2.5)` on a CCW-forced
+  polygon falls inside it, `ST_OffsetCurve(ring, -2.5)` falls entirely
+  outside; (2) visually — cropped the actual Golden Gate National
+  Recreation Area (federal) / Lincoln Park (local) shared boundary and
+  confirmed two distinct thin inset lines (brown, light green) instead of
+  one doubled stroke. Known limitation: doesn't handle holes correctly (an
+  interior ring is CW after CCW-forcing the exterior, so the same
+  positive-offset convention would push a hole's border outward instead of
+  into the annulus) — not worth the complexity for how rarely a public-land
+  polygon here has one.
+
 ## 2026-09-02 — Bike infra recolored, Caltrain cyan-line bug fixed
 
 - **Bike infrastructure recolored** (`inc/entities.xml.inc`): dedicated

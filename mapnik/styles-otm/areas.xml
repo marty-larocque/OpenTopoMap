@@ -41,27 +41,28 @@
 	     trusts) a muted teal-green. All three read as distinct from natural
 	     landcover green. See ../../../CUSTOMIZATIONS.md and
 	     public-lands-text.xml (name/manager labels) for the rest of this
-	     change. -->
+	     change. Fill only here — the border moved to its own layer/style,
+	     public-lands-border.xml, so it can be offset to sit entirely
+	     inside each polygon instead of centered on the shared line (where
+	     two adjacent areas of different land_class used to double up into
+	     one thick overlapping stroke). -->
 	<Rule>
 		&maxscale_zoom11;
 		&minscale_zoom12;
 		<Filter>([leisure] = 'nature_reserve' or [boundary] = 'protected_area' or [boundary] = 'national_park') and [way_area] &gt; 1E7 and [land_class] = 'federal'</Filter>
 		<PolygonSymbolizer fill="&color_land_federal;" fill-opacity="0.12"/>
-		<LineSymbolizer stroke="&color_land_federal;" stroke-width="5" stroke-opacity="0.8"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom11;
 		&minscale_zoom12;
 		<Filter>([leisure] = 'nature_reserve' or [boundary] = 'protected_area' or [boundary] = 'national_park') and [way_area] &gt; 1E7 and [land_class] = 'regional'</Filter>
 		<PolygonSymbolizer fill="&color_land_regional;" fill-opacity="0.12"/>
-		<LineSymbolizer stroke="&color_land_regional;" stroke-width="5" stroke-opacity="0.8"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom11;
 		&minscale_zoom12;
 		<Filter>([leisure] = 'nature_reserve' or [boundary] = 'protected_area' or [boundary] = 'national_park') and [way_area] &gt; 1E7 and [land_class] = 'local'</Filter>
 		<PolygonSymbolizer fill="&color_land_local;" fill-opacity="0.12"/>
-		<LineSymbolizer stroke="&color_land_local;" stroke-width="5" stroke-opacity="0.8"/>
 	</Rule>
 
 	<Rule>
@@ -69,21 +70,18 @@
 		&minscale_zoom13;
 		<Filter>([leisure] = 'nature_reserve' or [boundary] = 'protected_area' or [boundary] = 'national_park') and [way_area] &gt; 500000 and [land_class] = 'federal'</Filter>
 		<PolygonSymbolizer fill="&color_land_federal;" fill-opacity="0.12"/>
-		<LineSymbolizer stroke="&color_land_federal;" stroke-width="5" stroke-opacity="0.8"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom13;
 		&minscale_zoom13;
 		<Filter>([leisure] = 'nature_reserve' or [boundary] = 'protected_area' or [boundary] = 'national_park') and [way_area] &gt; 500000 and [land_class] = 'regional'</Filter>
 		<PolygonSymbolizer fill="&color_land_regional;" fill-opacity="0.12"/>
-		<LineSymbolizer stroke="&color_land_regional;" stroke-width="5" stroke-opacity="0.8"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom13;
 		&minscale_zoom13;
 		<Filter>([leisure] = 'nature_reserve' or [boundary] = 'protected_area' or [boundary] = 'national_park') and [way_area] &gt; 500000 and [land_class] = 'local'</Filter>
 		<PolygonSymbolizer fill="&color_land_local;" fill-opacity="0.12"/>
-		<LineSymbolizer stroke="&color_land_local;" stroke-width="5" stroke-opacity="0.8"/>
 	</Rule>
 
 	<Rule>
@@ -91,20 +89,17 @@
 		&minscale_zoom17;
 		<Filter>([leisure] = 'nature_reserve' or [boundary] = 'protected_area' or [boundary] = 'national_park') and [land_class] = 'federal'</Filter>
 		<PolygonSymbolizer fill="&color_land_federal;" fill-opacity="0.12"/>
-		<LineSymbolizer stroke="&color_land_federal;" stroke-width="5" stroke-opacity="0.8"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom17;
 		<Filter>([leisure] = 'nature_reserve' or [boundary] = 'protected_area' or [boundary] = 'national_park') and [land_class] = 'regional'</Filter>
 		<PolygonSymbolizer fill="&color_land_regional;" fill-opacity="0.12"/>
-		<LineSymbolizer stroke="&color_land_regional;" stroke-width="5" stroke-opacity="0.8"/>
 	</Rule>
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom17;
 		<Filter>([leisure] = 'nature_reserve' or [boundary] = 'protected_area' or [boundary] = 'national_park') and [land_class] = 'local'</Filter>
 		<PolygonSymbolizer fill="&color_land_local;" fill-opacity="0.12"/>
-		<LineSymbolizer stroke="&color_land_local;" stroke-width="5" stroke-opacity="0.8"/>
 	</Rule>
 </Style>

@@ -8,21 +8,27 @@
      visually "busier" without any actual frequency computation yet (that's
      a later step: computing trips-per-hour from stop_times.txt and using
      it to drive width/color instead of this flat treatment). All routes,
-     all agencies, one color for now — see ../../../CUSTOMIZATIONS.md -->
+     all agencies, one color for now — see ../../../CUSTOMIZATIONS.md.
+     Offset to the opposite side of the centerline from
+     bike-infrastructure.xml's offset, same magnitude per zoom tier — a bus
+     route and a "shared" bike lane are both effectively drawn on the
+     road's own centerline (no separate geometry), so without this they'd
+     draw exactly on top of each other; with it, they read as two parallel
+     lines. -->
 <Style name="bus-routes">
 	<Rule>
 		&maxscale_zoom12;
 		&minscale_zoom13;
-		<LineSymbolizer stroke="&color_bus_route;" stroke-width="1" stroke-opacity="0.35" />
+		<LineSymbolizer stroke="&color_bus_route;" stroke-width="1" stroke-opacity="0.35" offset="1.5" />
 	</Rule>
 	<Rule>
 		&maxscale_zoom14;
 		&minscale_zoom14;
-		<LineSymbolizer stroke="&color_bus_route;" stroke-width="1.5" stroke-opacity="0.4" />
+		<LineSymbolizer stroke="&color_bus_route;" stroke-width="1.5" stroke-opacity="0.4" offset="2" />
 	</Rule>
 	<Rule>
 		&maxscale_zoom15;
 		&minscale_zoom17;
-		<LineSymbolizer stroke="&color_bus_route;" stroke-width="2" stroke-opacity="0.4" />
+		<LineSymbolizer stroke="&color_bus_route;" stroke-width="2" stroke-opacity="0.4" offset="2.5" />
 	</Rule>
 </Style>

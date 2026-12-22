@@ -5,10 +5,15 @@
      bike-infrastructure.xml's way-level tags. A route relation only
      records "this street is part of route X"; the street itself might have
      no bike-specific tag at all (ordinary road, just signed). Purple
-     dashed, independent overlay — a street can be both a named route AND
-     have dedicated infrastructure, or one without the other; this layer
-     doesn't know or care which, it only draws where a route relation
-     exists. See ../../../CUSTOMIZATIONS.md -->
+     dashed. Only drawn where the way does NOT also have its own
+     dedicated/shared bike-infrastructure tags — that filtering happens in
+     ../osm2pgsql/routes.lua (has_bike_infra()), which drops a way's
+     'bicycle' route membership before it ever reaches route_ways if the
+     way itself qualifies as bike-infrastructure. Without that, a route
+     relation whose ways are already tagged as infra would draw two lines
+     directly on top of each other. A route is still shown wherever it runs
+     over a plain way with no infra tag, which is the common case. See
+     ../../../CUSTOMIZATIONS.md -->
 <Style name="bike-routes">
 	<Rule>
 		&maxscale_zoom12;
